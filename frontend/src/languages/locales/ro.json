@@ -26,11 +26,39 @@
   "header": {
     "home": "Acasă",
     "listings": "Piață",
+    "priceEstimate": "Estimare Preț",
     "riskAnalysis": "Analiza Risc",
-    "profile": "Profilul meu",
+    "profile": "Profilul Meu",
     "login": "Autentificare",
     "register": "Înregistrare",
-    "about": "Despre Noi"
+    "about": "Despre Noi",
+    "comparator": "Comparator",
+    "features": "Funcționalități & Labs",
+    "language": "Limbă",
+    "navigation": "Navigare",
+    "account": "Cont",
+    "closeMenu": "Închide meniul",
+    "openMenu": "Deschide meniul"
+  },
+  "priceEstimator": {
+    "steps": [
+      "Introdu specificațiile mașinii",
+      "Comparăm cu anunțuri similare din baza de date",
+      "Primești prețul estimat de piață și intervalele de vânzare"
+    ],
+    "urlSteps": [
+      "Lipește linkul anunțului de pe 999.md",
+      "Extragem specificațiile și comparăm cu piața",
+      "Primești valoarea estimată de piață și intervalele de preț"
+    ],
+    "manualDescription": "Selectează marca, modelul, generația și specificațiile tehnice pentru a calcula prețul de piață.",
+    "urlAnalyzer": {
+      "title": "Estimează prețul prin link 999.md",
+      "description": "Lipește adresa URL a unui anunț de pe 999.md, iar noi căutăm în baza de date sau extragem live specificațiile mașinii pentru a-i estima valoarea de piață.",
+      "analyze": "Estimează din link",
+      "analyzing": "Se preiau datele și se calculează…",
+      "loading": "Extragem detaliile vehiculului și calculăm estimarea prețului de piață."
+    }
   },
   "estimator": {
     "title": "Estimează prețul mașinii",
@@ -148,6 +176,33 @@
       "Comparăm oferta cu piața",
       "Primești scorul, riscurile și ce să verifici"
     ],
+    "urlSteps": [
+      "Lipește linkul anunțului de pe 999.md",
+      "Extragem datele și comparăm cu piața",
+      "Primești nota ofertei, riscurile și ce să verifici"
+    ],
+    "modes": {
+      "url": "Link 999.md",
+      "manual": "Date manuale"
+    },
+    "urlAnalyzer": {
+      "title": "Analizează prin link 999.md",
+      "description": "Ai găsit un anunț pe 999.md? Lipește adresa URL mai jos, iar noi căutăm mai întâi în baza de date sau extragem automat detaliile mașinii, calculăm nota ofertei (Deal Score) și evaluăm semnalele de risc.",
+      "label": "Adresă URL anunț 999.md",
+      "placeholder": "Ex. https://999.md/ro/103948572",
+      "note": "Acceptă orice link de anunț auto de pe 999.md (în EUR, MDL sau USD — prețul este convertit automat în EUR).",
+      "analyze": "Analizează linkul",
+      "analyzing": "Se preiau datele și se analizează…",
+      "loading": "Căutăm anunțul în baza de date sau îl extragem de pe 999.md și îl comparăm cu piața.",
+      "sourceDatabase": "Găsit în baza de date",
+      "sourceLive": "Extras live de pe 999.md",
+      "openAd": "Deschide anunțul 999.md ↗",
+      "editManual": "Vezi / editează datele în formular",
+      "errors": {
+        "empty": "Introdu un link către un anunț de pe 999.md.",
+        "invalid": "Linkul trebuie să fie o adresă validă de anunț de pe 999.md (ex: https://999.md/ro/103948572)."
+      }
+    },
     "estimatorCtaPrefix": "Vrei doar să afli cât valorează o mașină?",
     "estimatorCtaLink": "Folosește Estimarea prețului."
   },
@@ -470,7 +525,7 @@
       "hints": [
         "Filtrează ofertele din Filtre avansate.",
         "Alege din Afișare cum sunt ordonate rezultatele.",
-        "Selectează până la 3 mașini și apasă Compară ca să le vezi una lângă alta."
+        "Adaugă mașini folosind butonul de comparare de pe fiecare anunț, apoi deschide comparația ca să le vezi una lângă alta."
       ]
     }
   },
@@ -695,7 +750,7 @@
       "compareCount": "Compară {{count}} mașini"
     },
     "badges": {
-      "favourite": "★ FAVORIT",
+      "favourite": "FAVORIT",
       "removedFromMarket": "Scos De Pe Piață",
       "risk": "ANALIZĂ",
       "search": "CĂUTARE",
@@ -742,7 +797,7 @@
       }
     },
     "detail": {
-      "back": "← Toate salvările",
+      "back": "Toate salvările",
       "savedAt": "Salvat la {{date}}",
       "savedCriteria": "Criterii salvate",
       "searchDescription": "Anunțurile se actualizează la deschiderea căutării.",
@@ -818,6 +873,8 @@
     "componentScore": {
       "score": "Scor anomalie",
       "weight": "Pondere în scor",
+      "contribution": "Impact în scorul final",
+      "weightShort": "pondere",
       "unavailable": "Indisponibil"
     },
     "historical": {
@@ -849,6 +906,21 @@
       "databaseAtAnalysis": "în baza de date la momentul analizei.",
       "rarityAdjustment": "Ajustare pentru raritate: +{{points}} puncte.",
       "overallScoreUnavailable": "Scor general indisponibil."
+    },
+    "dealGrade": {
+      "label": "Nota ofertei (Deal Score)",
+      "unavailable": "Indisponibilă",
+      "levels": {
+        "good": "Ofertă avantajoasă",
+        "medium": "Verifică detaliile",
+        "bad": "Ofertă slabă"
+      },
+      "description": "Evaluează cât de avantajoasă este oferta față de prețul așteptat, rulaj și semnalele de risc. Cu cât scorul e mai mare, cu atât oferta arată mai bine.",
+      "legend": {
+        "bad": "< 30 Slabă",
+        "medium": "30–59 Medie",
+        "good": "60+ Avantajoasă"
+      }
     },
     "caution": {
       "fewExamplesTitle": "Prea puține exemple pentru o concluzie.",
@@ -1112,12 +1184,12 @@
     "profile": "Profilul Meu",
     "myListings": "Anunțurile Mele",
     "createListing": "Creează Anunț",
-    "favourites": "Anunțuri Favorite",
+    "favourites": "Mașini Salvate",
     "savedRisks": "Analize Risc Salvate",
     "savedSearches": "Filtre Salvate",
     "logout": "Deconectare",
     "login": "Autentificare",
-    "register": "Înregistrare",
+    "register": "Creează Cont",
     "comparisons": "Comparări Salvate"
   },
   "autocomplete": {
@@ -1165,7 +1237,13 @@
       "recommendations": "Nu am putut încărca recomandările.",
       "risk": "Nu am putut încărca analiza riscului."
     },
-    "scoreTooltip": "Scor ofertă: {{score}}/100"
+    "scoreTooltip": "Scor ofertă: {{score}}/80",
+    "viewFullPhoto": "Deschide fotografia completă",
+    "backToPrevious": "Înapoi la {{car}}",
+    "backToOriginal": "Înapoi la mașina inițială ({{car}})",
+    "viewingRecommendation": "Din recomandări",
+    "navigatedFrom": "Deschis din recomandările pentru {{car}}",
+    "previous": "Pasul anterior"
   },
   "favouriteButton": {
     "remove": "Elimină din favorite",
@@ -1206,6 +1284,7 @@
     "min": "Min",
     "max": "Max",
     "classDisabledHint": "Eliminați modelul pentru a alege clasele mașinii.",
+    "variantsSelected": "{{count}} variante alese",
     "errors": {
       "modelAndClass": "Alegeți fie modelul, fie clasa/clasele mașinii.",
       "modelNeedsBrand": "Alegeți marca înainte de model.",
@@ -1255,11 +1334,12 @@
   },
   "comparatorPage": {
     "title": "Comparare",
-    "titleCount": "Comparare ({{count}}/3)",
+    "titleCount": "Comparație ({{count}})",
     "emptyTitle": "Nu ai nicio mașină în comparare",
-    "emptyDescription": "Compară până la 3 mașini simultan! Adaugă mașinile preferate din piață pentru a le analiza în detaliu specificațiile, prețul și evaluarea de risc, astfel încât să faci cea mai bună alegere.",
+    "emptyDescription": "Adaugă mașini din piață pentru a compara specificațiile, prețurile și analizele de risc, una lângă alta.",
     "findCars": "Găsește mașini pe piață",
-    "backToMarket": "< Înapoi la piață",
+    "backToMarket": "Înapoi la piață",
+    "backToSaved": "Înapoi la comparările salvate",
     "saveComparison": "Salvează compararea",
     "specs": "Specificații",
     "price": "Preț",
@@ -1278,7 +1358,49 @@
     "compared": "În comparare",
     "addToComparison": "Adaugă în comparare",
     "removeFromComparison": "Elimină din comparare",
-    "openComparison": "Deschide comparare ({{count}}/3 mașini)"
+    "openComparison": "Deschide comparația ({{count}} mașini)",
+    "clearSelection": "Golește comparația",
+    "selectionHint": "Selectează o mașină pentru a ajunge la coloana ei. Derulează orizontal pentru a vedea mai multe.",
+    "selectionTitle": "Mașini selectate",
+    "present": "prezent",
+    "values": {
+      "class": {
+        "A-segment (Mini)": "A (Mini)",
+        "B-segment (Supermini)": "B (Clasă mică)",
+        "C-segment (Compact)": "C (Compactă)",
+        "D-segment (Mid-size)": "D (Clasă medie)",
+        "E (Groot Midden)": "E (Clasă medie superioară)",
+        "F (Groot)": "F (Clasă mare)",
+        "G (Sportief)": "G (Coupé sportiv)",
+        "H (Sport)": "H (Sport)",
+        "I (Luxe)": "I (Lux)",
+        "J (Lower-Mpv)": "J (Monovolum compact)",
+        "K (Upper-Mpv)": "K (Monovolum mare)",
+        "L (Lower-Suv)": "L (SUV compact)",
+        "M (Upper-Suv)": "M (SUV mare)",
+        "N (Bestelauto)": "N (Autoutilitară)"
+      },
+      "registration_country": {
+        "Republica Moldova": "Republica Moldova",
+        "Moldova": "Republica Moldova",
+        "Germania": "Germania",
+        "România": "România",
+        "Franța": "Franța",
+        "Italia": "Italia",
+        "Altele": "Altele",
+        "Bulgaria": "Bulgaria",
+        "Ucraina": "Ucraina",
+        "Rusia": "Rusia",
+        "Lituania": "Lituania",
+        "Polonia": "Polonia",
+        "SUA": "SUA",
+        "Belgia": "Belgia",
+        "Olanda": "Țările de Jos",
+        "Elveția": "Elveția",
+        "Marea Britanie": "Regatul Unit",
+        "Spania": "Spania"
+      }
+    }
   },
   "assessment": {
     "locale": "ro-RO",
@@ -1442,7 +1564,7 @@
         "step3Title": "Pasul 3: Calculul Prețului Așteptat (Expected Price) & Protecție Kilometraj Fals",
         "step3Desc": "Prețul așteptat se ajustează proporțional cu abaterea kilometrajului față de mediana grupului: Expected_Price = Med_Price − ((Km_Efectiv − Baseline_Km) / 10.000) × Dep_per_10k. Dacă rulajul este suspect de mic (< 6.000 km/an) sau conține valori spam (111.111, 123.456), la calculul valorii se utilizează Baseline_Km, astfel încât vânzătorul să nu fie recompensat nejustificat pentru kilometraj dat înapoi.",
         "step4Title": "Pasul 4: Scor de Bază 50.0 & Trepte Neliniare (Diminishing Returns)",
-        "step4Desc": "Scorul pleacă de la 50.0 puncte (pe scara 0–80). Dacă mașina e mai ieftină decât Expected Price, primește puncte în trepte regresive: +1.3 pct/% (0–10%), +1.0 pct/% (10–20%), +0.5 pct/% (20–30%) și un platou la 30–35% (max. legitim ~78 puncte). O reducere de peste 35% declanșează o penalizare dură de −2.0 pct/% (anomalie de fraudă). Mașinile supraevaluate pierd între −1.0 și −2.0 pct/%.",
+        "step4Desc": "Scorul pleacă de la 50.0 puncte (pe scara 0–80). Dacă mașina e mai ieftină decât Expected Price, primește puncte în trepte: +1.7 pct/% (0–10%), +1.4 pct/% (10–15%) și un platou la 15–20% (max. legitim ~74 puncte). Peste 20% ieftinire declanșează penalizări progresive (−1.5, −1.7 și −2.0 pct/%) pentru semnal de fraudă sau defect grav. Mașinile supraevaluate pierd între −1.0 și −2.0 pct/%.",
         "step5Title": "Pasul 5: Penalizări Dure & Plafonări Anti-Scam (Taxi, Avariate, Scam Cap)",
         "step5Desc": "Kilometraj suspect: −15 puncte (≤3 ani) sau −30 puncte (>3 ani). Rulaj intens de taxi (>45.000 km/an): −20 puncte. Scam Cap: dacă prețul este cu >20% sub piață ȘI kilometrajul e suspect de mic, scorul este plafonat la max. 20.0 puncte. Mașini avariate, pentru piese sau fără acte: plafonare forțată la max. 10.0 puncte."
       },
@@ -1455,11 +1577,12 @@
         "cheaper": "mai ieftin",
         "expensive": "mai scump",
         "plateau": "platou",
-        "row1Note": "Recompensă maximă pentru preț competitiv și accesibil (+13 puncte max)",
-        "row2Note": "Recompensă solidă adăugată peste primul palier (+10 puncte max)",
-        "row3Note": "Randamente descrescătoare (diminishing returns, +5 puncte max)",
-        "row4Note": "Zonă tampon neutră — plafonul maxim al unei oferte legitime (~78 pct)",
-        "row5Note": "Alertă critică de fraudă: preț prea bun pentru a fi real (−2.0 pct/%)",
+        "row1Note": "Recompensă inițială solidă pentru preț atractiv (+17 puncte max)",
+        "row2Note": "Recompensă suplimentară adăugată până la plafon (+7 puncte max, total +24)",
+        "row3Note": "Zonă de platou neutră (0 pct) — scorul maxim al unei oferte legitime",
+        "row4Note": "Începutul zonei de penalizare pentru preț suspect de mic (−1.5 pct/%)",
+        "row5Note": "Penalizare accentuată pentru discrepanță severă de preț (−1.7 pct/%)",
+        "row6CheaperNote": "Alertă critică de fraudă / defect major ascuns (−2.0 pct/%)",
         "row6Note": "Penalizare moderată pentru marjă normală de negociere",
         "row7Note": "Oferta devine neatrăgătoare comparativ cu mediana pieței",
         "row8Note": "Supraevaluare accentuată față de dotări și kilometraj",
@@ -1479,8 +1602,8 @@
         "groupingDesc": "L1 grupează după marcă, model, generație, an, capacitate motor, combustibil și cutie (min. 5 mașini). Dacă sunt sub 5, cade pe L2 (marcă, model, generație, an), iar pentru mașini rare aplică o fereastră glisantă de ±2 ani.",
         "depreciationTitle": "Rată Dinamică de Depreciere la 10.000 km (dep_per_10k)",
         "depreciationDesc": "Din mașinile aflate la ±5% de prețul median se extrage rulajul de referință (baseline_mileage), iar din diferența de preț între jumătatea cu rulaj mic și cea cu rulaj mare se calculează deprecierea reală în €/10.000 km (sau 5% din mediană fallback).",
-        "tiersTitle": "Trepte Progresive Neliniare & Penalizare „Prea Ieftin” (>35%)",
-        "tiersDesc": "Dacă mașina e mai ieftină decât Expected Price: +1.3 pct/% (0–10%), +1.0 pct/% (10–20%), +0.5 pct/% (20–30%), platou 0 pct (30–35%, max +28 pct), iar peste 35% ieftinire scade cu −2.0 pct/% (semnal de defect ascuns). Dacă e mai scumpă: −1.0 pct/% (0–15%), −1.3 pct/% (15–25%), −1.6 pct/% (25–35%) și −2.0 pct/% (>35%).",
+        "tiersTitle": "Trepte Progresive Neliniare & Penalizare „Prea Ieftin” (>20%)",
+        "tiersDesc": "Dacă mașina e mai ieftină decât Expected Price: +1.7 pct/% (0–10%), +1.4 pct/% (10–15%), platou 0 pct (15–20%, max +24 pct), iar peste 20% ieftinire scade în trepte: −1.5 pct/% (20–25%), −1.7 pct/% (25–30%) și −2.0 pct/% (>30%). Dacă e mai scumpă: −1.0 pct/% (0–15%), −1.3 pct/% (15–25%), −1.6 pct/% (25–35%) și −2.0 pct/% (>35%).",
         "penaltiesTitle": "Penalizări Rulaj Suspect, Taxi & Plafonări Anti-Scam",
         "penaltiesDesc": "Rulaj sub (vârstă × 6.000 km) sau valori spam (111.111, 123.456 etc.): −15 pct (≤3 ani) sau −30 pct (>3 ani). Dacă e și >20% sub prețul așteptat + rulaj suspect → plafonare la max 20.0 pct (Scam Cap). Rulaj >45.000 km/an (regim Taxi) → −20 pct. Mașini avariate / fără acte → plafonare la max 10.0 pct."
       },
@@ -1509,7 +1632,7 @@
         "lowMileage": "Rulaj suspect sub pragul vârstei",
         "scamCap": "Plafonare Anti-Scam activată",
         "taxi": "Penalizare uzură intensă / Taxi",
-        "tooCheap": "Penalizare >35% sub prețul așteptat",
+        "tooCheap": "Penalizare >20% sub prețul așteptat",
         "damagedCap": "Plafonare vehicul avariat / fără acte",
         "clean": "Nicio penalizare activă — calcul pur pe trepte de preț și rulaj"
       }
@@ -1619,7 +1742,7 @@
         "2": {
           "shortTitle": "Comparator 3 Mașini",
           "title": "3. Comparare Side-by-Side pentru Până la 3 Mașini",
-          "description": "Adaugi până la 3 vehicule în comparator și analizezi în paralel prețul, scorul de ofertă, scorul de anomalie (risc) și toate specificațiile tehnice.",
+          "description": "Adaugi vehicule în comparator și analizezi în paralel prețul, scorul de ofertă, scorul de anomalie (risc) și toate specificațiile tehnice.",
           "badges": [
             "Până la 3 Mașini",
             "Scor + Risc în Paralel",

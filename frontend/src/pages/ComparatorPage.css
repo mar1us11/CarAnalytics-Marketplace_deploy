@@ -1,6 +1,8 @@
 .comparator-page {
+  width: 100%;
   padding: 40px 20px;
-  max-width: 1200px;
+  max-width: 1480px;
+  box-sizing: border-box;
   margin: 0 auto;
 }
 
@@ -73,10 +75,13 @@
 }
 
 .comparator-table {
-  width: 100%;
+  width: calc(var(--label-width, 200px) + var(--car-count) * var(--car-width, 280px));
   border-collapse: collapse;
-  min-width: 800px;
+  table-layout: fixed;
 }
+
+.comparison-label-column { width: var(--label-width, 200px); }
+.comparison-car-column { width: var(--car-width, 280px); }
 
 .comparator-table th,
 .comparator-table td {
@@ -91,11 +96,9 @@
   background: #F8FAFC;
   font-weight: 600;
   color: #475569;
-  width: 20%;
 }
 
 .comparator-table td {
-  width: calc(80% / var(--car-count));
   color: #17202A;
 }
 
@@ -112,6 +115,7 @@
 .car-header-cell {
   position: relative;
   text-align: center !important;
+  padding-top: 44px !important;
 }
 
 .car-header-cell img {
@@ -197,4 +201,186 @@
 .score-circle-comp small {
   font-size: 10px;
   opacity: 0.9;
+}
+
+/* ============================================================
+   COMPARATOR PAGE RESPONSIVE ENHANCEMENTS
+   ============================================================ */
+
+/* Laptop */
+@media (max-width: 1280px) {
+  .comparator-page {
+    padding: 32px 18px;
+    max-width: 100%;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .comparator-page {
+    padding: 28px 16px;
+  }
+  .comparator-header h1 {
+    font-size: 24px;
+  }
+  .comparator-table th,
+  .comparator-table td {
+    padding: 13px;
+  }
+  .score-circle-comp {
+    width: 52px;
+    height: 52px;
+  }
+  .score-circle-comp span {
+    font-size: 17px;
+  }
+}
+
+/* Small tablet */
+@media (max-width: 768px) {
+  .comparator-page {
+    padding: 22px 14px;
+  }
+  .comparator-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .comparator-header h1 {
+    font-size: 22px;
+  }
+  .back-to-market-btn {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  .comparator-empty {
+    padding: 40px 16px;
+    border-radius: 10px;
+  }
+  .comparator-empty h2 {
+    font-size: 20px;
+  }
+  .comparator-table th,
+  .comparator-table td {
+    padding: 11px 12px;
+    font-size: 13.5px;
+  }
+  .car-header-cell h3 {
+    font-size: 15px;
+  }
+  .car-header-cell p {
+    font-size: 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .comparator-page {
+    padding: 16px 12px;
+  }
+  .comparator-header h1 {
+    font-size: 20px;
+  }
+  .back-to-market-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .comparator-empty {
+    padding: 32px 14px;
+  }
+  .comparator-empty h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  .comparator-empty p {
+    font-size: 14px;
+  }
+  .comparator-table-wrapper {
+    border-radius: 10px;
+  }
+  .comparator-table th,
+  .comparator-table td {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+  .car-header-cell h3 {
+    font-size: 13px;
+  }
+  .score-circle-comp {
+    width: 44px;
+    height: 44px;
+  }
+  .score-circle-comp span {
+    font-size: 14px;
+  }
+  .score-circle-comp small {
+    font-size: 9px;
+  }
+  .remove-car-btn {
+    width: 24px;
+    height: 24px;
+    top: 8px;
+    right: 8px;
+  }
+}
+
+/* Very small */
+@media (max-width: 360px) {
+  .comparator-page {
+    padding: 12px 10px;
+  }
+  .comparator-table th,
+  .comparator-table td {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+
+/* Big screens */
+@media (min-width: 1921px) {
+  .comparator-page {
+    max-width: 1600px;
+    padding: 56px 40px;
+  }
+  .comparator-header h1 {
+    font-size: 38px;
+  }
+  .back-to-market-btn {
+    padding: 13px 22px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+  .comparator-table th,
+  .comparator-table td {
+    padding: 20px;
+    font-size: 15px;
+  }
+  .car-header-cell h3 {
+    font-size: 22px;
+  }
+  .car-header-cell p {
+    font-size: 15px;
+  }
+  .score-circle-comp {
+    width: 76px;
+    height: 76px;
+  }
+  .score-circle-comp span {
+    font-size: 26px;
+  }
+  .score-circle-comp small {
+    font-size: 12px;
+  }
+  .comparator-empty {
+    padding: 80px 24px;
+    border-radius: 16px;
+  }
+  .comparator-empty h2 {
+    font-size: 30px;
+  }
+  .comparator-empty p {
+    font-size: 17px;
+  }
 }

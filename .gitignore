@@ -6,3 +6,6 @@ __pycache__/
 backend/ML_models/anomaly_risk/
 node_modules/
 .DS_Store
+*.md
+!README.md
+!REQUIREMENTS.md

@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Category = Annotated[str, Field(min_length=1, max_length=200)]
 Score = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
+DealScore = Annotated[float, Field(ge=0, le=80, allow_inf_nan=False)]
 Level = Literal["low", "medium", "high"]
 RiskLevel = Literal["low", "medium", "medium_high", "high"]
 AssessmentStatus = Literal["full", "limited_support", "very_rare", "partial"]
@@ -27,6 +28,11 @@ class AnomalyRiskRequest(BaseModel):
     drivetrain: Category | None = None
     body_type: Category | None = None
     price: float = Field(gt=0, description="Asking price in EUR, compared with the exact database group.")
+    has_urgent_marker: bool | None = Field(default=None, description="Flag indicating urgent sale or distress pricing.")
+    has_damage_marker: bool | None = Field(default=None, description="Flag indicating vehicle damage, salvage, or defects.")
+    has_vin: bool | None = Field(default=None, description="Flag indicating a verified VIN is present.")
+    title: str | None = Field(default=None, max_length=500, description="Listing title for text signal extraction.")
+    description: str | None = Field(default=None, max_length=5000, description="Listing description for text signal extraction.")
 
     @model_validator(mode="after")
     def validate_year(self):
@@ -69,7 +75,9 @@ class PriceAnomaly(BaseModel):
     p50: float | None
     p75: float | None
     p90: float | None
+    expected_price: float | None = None
     deviation_from_p50_pct: float | None
+    deviation_from_expected_pct: float | None = None
     direction: Literal["unknown", "unusually_cheap", "unusually_expensive", "normal"]
     price_anomaly_score: Score | None
     score: Score | None
@@ -160,4 +168,39 @@ class AnomalyRiskResponse(BaseModel):
     components: Components
     effective_weights: dict[str, float]
     scoring_context: ScoringContext | None = None
+    deal_score: DealScore | None = None
+    deal_level: Literal["good", "medium", "bad"] | None = None
     reasons: list[str]
+
+
+class AnomalyRiskUrlRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    url: str = Field(min_length=1, max_length=500, description="999.md listing URL or ID.")
+
+
+class ExtractedVehicle(BaseModel):
+    listing_id: int
+    url: str
+    source: Literal["database", "live_scrape"]
+    title: str | None = None
+    image_url: str | None = None
+    brand: str
+    model: str
+    generation: str | None = None
+    price: float
+    original_price: float | None = None
+    original_currency: str | None = None
+    year: int | None = None
+    mileage: int | None = None
+    engine: float | None = None
+    fuel_type: str | None = None
+    gearbox: str | None = None
+    drivetrain: str | None = None
+    body_type: str | None = None
+
+
+class AnomalyRiskUrlResponse(BaseModel):
+    vehicle: ExtractedVehicle
+    assessment: AnomalyRiskResponse
+
