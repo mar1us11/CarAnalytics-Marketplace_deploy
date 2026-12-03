@@ -9,3 +9,5 @@ node_modules/
 *.md
 !README.md
 !REQUIREMENTS.md
+*.pdf
+

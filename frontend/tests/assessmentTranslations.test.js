@@ -111,6 +111,14 @@ for (const language of ["ro", "en", "ru"]) {
       "priceEstimator.steps.0",
       "priceEstimator.urlAnalyzer.title",
       "priceEstimator.urlAnalyzer.analyze",
+      "home.reviews.streamTitle",
+      "home.reviews.anonymous",
+      "home.reviews.reviewModal.nameLabel",
+      "home.reviews.reviewModal.submitting",
+      "home.reviews.reviewModal.error",
+      "home.reviews.bug.submitting",
+      "home.reviews.bug.error",
+      "home.footer.contact",
     ]) {
       assert.ok(t(key).length > 0);
     }

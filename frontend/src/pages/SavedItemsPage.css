@@ -1,6 +1,6 @@
-.saved-page { background: transparent; color: var(--brand-ink); color-scheme: light; 
+.saved-page { position: relative; z-index: 1; background: transparent; color: var(--brand-ink); color-scheme: light; 
 min-height: 80vh; padding: 48px 24px 80px; text-align: left; font-family: 'Inter', system-ui, sans-serif; }
-.saved-container { max-width: 1126px; margin: auto; }
+.saved-container { position: relative; z-index: 1; max-width: 1126px; margin: auto; }
 .saved-heading { margin-bottom: 30px; }
 .saved-heading h1 { color: var(--brand-charcoal); font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -1px; margin: 12px 0; }
 .saved-heading p { color: var(--brand-muted); line-height: 1.7; }
@@ -47,13 +47,43 @@ min-height: 80vh; padding: 48px 24px 80px; text-align: left; font-family: 'Inter
 .save-dialog p { line-height: 1.6; }
 .risk-actions { flex-wrap: wrap; }
 .filters-footer { gap: 12px; flex-wrap: wrap; }
-.favourite-action { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 22px; padding-right: 160px; }
-.favourite-action small, .favourite-action a { font-size: 12px; }
-.favourite-action small { color: #991b1b; }
-.favourite-star { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 40px; width: 42px; padding: 6px; border: 1px solid var(--brand-border); border-radius: 10px; background: white; color: #54666E; cursor: pointer; transition: color .15s, background .15s; }
-.favourite-star path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-.favourite-star:hover:not(:disabled), .favourite-star.is-saved { background: var(--brand-teal-tint); color: var(--brand-teal-dark); border-color: var(--brand-teal); }
-.favourite-star:hover:not(:disabled) path, .favourite-star.is-saved path { fill: var(--brand-teal); }
+.favourite-action { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-bottom: 22px; padding-right: 160px; }
+.favourite-action small { font-size: 12px; color: #991b1b; }
+.favourite-action a,
+.favourite-action a:visited,
+.favourite-login-link,
+.favourite-login-link:visited {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  background: var(--brand-teal-tint, rgba(20, 184, 166, 0.1));
+  color: var(--brand-teal-dark, #0d9488);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.favourite-action a:hover,
+.favourite-login-link:hover {
+  background: var(--brand-teal, #14b8a6);
+  border-color: var(--brand-teal, #14b8a6);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.favourite-star { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 40px; width: 42px; padding: 6px; border: 1px solid var(--brand-border); border-radius: 10px; background: white; color: #54666E; cursor: pointer; transition: color .1s ease, background .1s ease, border-color .1s ease, transform .1s ease; -webkit-tap-highlight-color: transparent; }
+.favourite-star:active { transform: scale(0.9); }
+.favourite-star path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; transition: fill .1s ease; }
+.favourite-star.is-saved { background: var(--brand-teal-tint); color: var(--brand-teal-dark); border-color: var(--brand-teal); }
+.favourite-star.is-saved path { fill: var(--brand-teal); }
+@media (hover: hover) and (pointer: fine) {
+  .favourite-star:hover:not(:disabled) { background: var(--brand-teal-tint); color: var(--brand-teal-dark); border-color: var(--brand-teal); }
+  .favourite-star:hover:not(:disabled) path { fill: var(--brand-teal); }
+}
+.favourite-star.is-saved svg { animation: starPop .18s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes starPop { 0% { transform: scale(0.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .favourite-star:disabled { opacity: .6; cursor: wait; }
 .saved-listing .car-card-expanded { width: 100%; box-sizing: border-box; cursor: default; }
 .saved-listing .car-expanded-content { padding-top: 80px; }

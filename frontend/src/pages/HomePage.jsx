@@ -1,22 +1,44 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import CarViewer from "../components/CarViewer";
+import { fetchReviews, submitBugReport, submitReview } from "../api/feedback";
 import "./HomePage.css";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+const CONTACT_EMAIL = "faceauto.team@outlook.com";
+
 function HomePage() {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [showScrollTop, setShowScrollTop] = useState(false);
 
+  const [reviews, setReviews] = useState([]);
   const [bugModalOpen, setBugModalOpen] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [bugForm, setBugForm] = useState({ type: "ui", description: "", email: "" });
   const [bugSubmitted, setBugSubmitted] = useState(false);
-  const [reviewForm, setReviewForm] = useState({ rating: 5, feedback: "" });
+  const [bugSubmitting, setBugSubmitting] = useState(false);
+  const [bugError, setBugError] = useState("");
+  const [reviewForm, setReviewForm] = useState({ rating: 5, author_name: "", feedback: "" });
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchReviews(controller.signal)
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setReviews(data);
+        }
+      })
+      .catch(() => {
+        // Keep review showcase hidden if backend is temporarily unreachable
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -33,27 +55,78 @@ function HomePage() {
 
   const handleOpenBugModal = () => {
     setBugSubmitted(false);
-    setBugForm({ type: "ui", description: "", email: "" });
+    setBugError("");
+    setBugForm({ type: "ui", description: "", email: user?.email || "" });
     setBugModalOpen(true);
   };
 
   const handleOpenReviewModal = () => {
     setReviewSubmitted(false);
-    setReviewForm({ rating: 5, feedback: "" });
+    setReviewError("");
+    setReviewForm({ rating: 5, author_name: "", feedback: "" });
     setReviewModalOpen(true);
   };
 
-  const handleBugSubmit = (e) => {
+  const handleBugSubmit = async (e) => {
     e.preventDefault();
-    if (!bugForm.description.trim()) return;
-    setBugSubmitted(true);
+    if (!bugForm.description.trim() || bugSubmitting) return;
+    setBugSubmitting(true);
+    setBugError("");
+    try {
+      await submitBugReport({
+        type: bugForm.type,
+        description: bugForm.description.trim(),
+        email: bugForm.email.trim() || null,
+        page_url: window.location.href,
+      });
+      setBugSubmitted(true);
+    } catch {
+      setBugError(t("home.reviews.bug.error"));
+    } finally {
+      setBugSubmitting(false);
+    }
   };
 
-  const handleReviewSubmit = (e) => {
+  const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!reviewForm.feedback.trim()) return;
-    setReviewSubmitted(true);
+    if (!reviewForm.feedback.trim() || reviewSubmitting) return;
+    setReviewSubmitting(true);
+    setReviewError("");
+    try {
+      const created = await submitReview({
+        rating: reviewForm.rating,
+        feedback: reviewForm.feedback.trim(),
+        author_name: user ? undefined : (reviewForm.author_name.trim() || null),
+      });
+      if (created && created.id != null) {
+        setReviews((prev) => [created, ...prev]);
+      }
+      setReviewSubmitted(true);
+    } catch {
+      setReviewError(t("home.reviews.reviewModal.error"));
+    } finally {
+      setReviewSubmitting(false);
+    }
   };
+
+  const formatReviewDate = (isoDate) => {
+    if (!isoDate) return "";
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) return "";
+    const locale = i18n.resolvedLanguage || i18n.language || "ro";
+    return new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(parsed);
+  };
+
+  const baseMarqueeReviews = reviews.length > 0
+    ? Array.from(
+        { length: Math.max(1, Math.ceil(6 / reviews.length)) },
+        () => reviews
+      ).flat()
+    : [];
 
   useEffect(() => {
     let ticking = false;
@@ -439,6 +512,64 @@ function HomePage() {
           </div>
         </div>
 
+        {/* FLOATING COMMUNITY REVIEWS MARQUEE */}
+        {reviews.length > 0 && (
+          <div className="reviews-marquee-section" aria-label={t("home.reviews.streamTitle")}>
+            <h3 className="reviews-marquee-heading">{t("home.reviews.streamTitle")}</h3>
+            <div className="reviews-marquee-viewport">
+              <div
+                className="reviews-marquee-track"
+                style={{ "--marquee-duration": `${Math.max(24, baseMarqueeReviews.length * 5.5)}s` }}
+              >
+                {[0, 1].map((copyIdx) =>
+                  baseMarqueeReviews.map((review, idx) => {
+                    const floatDelay = -((idx % 5) * 0.9);
+                    const floatDuration = 4.2 + (idx % 3) * 0.6;
+                    const isDuplicate = copyIdx === 1 || idx >= reviews.length;
+                    return (
+                      <div
+                        key={`${copyIdx}-${idx}-${review.id}`}
+                        className={`review-marquee-slot${isDuplicate ? " review-marquee-duplicate" : ""}`}
+                        aria-hidden={copyIdx === 1 ? "true" : undefined}
+                      >
+                        <article
+                          className="review-float-card"
+                          style={{
+                            "--float-delay": `${floatDelay}s`,
+                            "--float-duration": `${floatDuration}s`,
+                          }}
+                        >
+                          <div className="review-float-stars" aria-label={`${review.rating} / 5`}>
+                            {Array.from({ length: 5 }, (_, sIdx) => (
+                              <span
+                                key={sIdx}
+                                className={sIdx < review.rating ? "is-filled" : "is-empty"}
+                              >
+                                ★
+                              </span>
+                            ))}
+                          </div>
+                          <p className="review-float-quote">“{review.feedback}”</p>
+                          <div className="review-float-meta">
+                            <strong className="review-float-author">
+                              {review.author_name || t("home.reviews.anonymous")}
+                            </strong>
+                            {review.created_at && (
+                              <time className="review-float-date">
+                                {formatReviewDate(review.created_at)}
+                              </time>
+                            )}
+                          </div>
+                        </article>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* MODAL: Report a Bug */}
         {bugModalOpen && (
           <div className="feedback-modal-overlay" onClick={() => setBugModalOpen(false)}>
@@ -497,16 +628,27 @@ function HomePage() {
                     />
                   </div>
 
+                  {bugError && (
+                    <p className="feedback-modal-error" role="alert">
+                      {bugError}
+                    </p>
+                  )}
+
                   <div className="feedback-modal-actions">
                     <button
                       type="button"
                       className="btn-feedback-cancel"
                       onClick={() => setBugModalOpen(false)}
+                      disabled={bugSubmitting}
                     >
                       {t("home.reviews.bug.close")}
                     </button>
-                    <button type="submit" className="btn-feedback btn-feedback-danger">
-                      {t("home.reviews.bug.submit")}
+                    <button
+                      type="submit"
+                      className="btn-feedback btn-feedback-danger"
+                      disabled={bugSubmitting}
+                    >
+                      {bugSubmitting ? t("home.reviews.bug.submitting") : t("home.reviews.bug.submit")}
                     </button>
                   </div>
                 </form>
@@ -570,11 +712,26 @@ function HomePage() {
                     </div>
                   </div>
 
+                  {!user && (
+                    <div className="feedback-form-group">
+                      <label>{t("home.reviews.reviewModal.nameLabel")}</label>
+                      <input
+                        type="text"
+                        maxLength={80}
+                        value={reviewForm.author_name}
+                        onChange={(e) => setReviewForm({ ...reviewForm, author_name: e.target.value })}
+                        placeholder={t("home.reviews.reviewModal.namePlaceholder")}
+                        className="feedback-form-input"
+                      />
+                    </div>
+                  )}
+
                   <div className="feedback-form-group">
                     <label>{t("home.reviews.reviewModal.feedbackLabel")}</label>
                     <textarea
                       required
                       rows={4}
+                      maxLength={1500}
                       value={reviewForm.feedback}
                       onChange={(e) => setReviewForm({ ...reviewForm, feedback: e.target.value })}
                       placeholder={t("home.reviews.reviewModal.feedbackPlaceholder")}
@@ -582,16 +739,27 @@ function HomePage() {
                     />
                   </div>
 
+                  {reviewError && (
+                    <p className="feedback-modal-error" role="alert">
+                      {reviewError}
+                    </p>
+                  )}
+
                   <div className="feedback-modal-actions">
                     <button
                       type="button"
                       className="btn-feedback-cancel"
                       onClick={() => setReviewModalOpen(false)}
+                      disabled={reviewSubmitting}
                     >
                       {t("home.reviews.reviewModal.close")}
                     </button>
-                    <button type="submit" className="btn-feedback btn-feedback-primary">
-                      {t("home.reviews.reviewModal.submit")}
+                    <button
+                      type="submit"
+                      className="btn-feedback btn-feedback-primary"
+                      disabled={reviewSubmitting}
+                    >
+                      {reviewSubmitting ? t("home.reviews.reviewModal.submitting") : t("home.reviews.reviewModal.submit")}
                     </button>
                   </div>
                 </form>
@@ -700,16 +868,21 @@ function HomePage() {
               {t("home.footer.about")}
             </Link>
 
-            <Link to="/features">
-              {t("home.footer.features")}
+            <Link to="/terms">
+              {t("home.footer.terms")}
             </Link>
 
-            <a href="#">
-              {t("home.footer.terms")}
-            </a>
-
-            <a href="#">
+            <Link to="/privacy">
               {t("home.footer.privacy")}
+            </Link>
+
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="footer-contact-link"
+              aria-label={`${t("home.footer.contact")}: ${CONTACT_EMAIL}`}
+            >
+              <span className="footer-contact-label">{t("home.footer.contact")}:</span>{" "}
+              {CONTACT_EMAIL}
             </a>
           </div>
 

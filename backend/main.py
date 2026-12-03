@@ -19,6 +19,7 @@ from routers.trends import router as trends_router
 from routers.saved_searches import router as saved_searches_router
 from routers.saved_risk_assessments import router as saved_risk_assessments_router
 from routers.favourites import router as favourites_router
+from routers.feedback import router as feedback_router
 from database import Base, engine
 import models
 import threading
@@ -81,6 +82,7 @@ app.include_router(trends_router)
 app.include_router(saved_searches_router)
 app.include_router(saved_risk_assessments_router)
 app.include_router(favourites_router)
+app.include_router(feedback_router)
 
 @app.get("/")
 def root():

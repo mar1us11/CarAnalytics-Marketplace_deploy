@@ -38,18 +38,23 @@
     "navigation": "Navigation",
     "account": "Account",
     "closeMenu": "Close menu",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "theme": "Theme",
+    "lightTheme": "Light",
+    "darkTheme": "Dark",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
   },
   "priceEstimator": {
     "steps": [
       "Enter the vehicle specifications",
-      "We compare with similar listings in the database",
-      "You get the estimated market price and selling ranges"
+      "We compare with similar market listings",
+      "You get the market price and price ranges"
     ],
     "urlSteps": [
       "Paste the 999.md listing link",
-      "We extract the specifications and compare with the market",
-      "You get the estimated market value and price bands"
+      "We extract specs and compare with the market",
+      "You get the market value and price ranges"
     ],
     "manualDescription": "Select the brand, model, generation, and technical specifications to calculate the market price.",
     "urlAnalyzer": {
@@ -178,7 +183,7 @@
     ],
     "urlSteps": [
       "Paste the 999.md listing link",
-      "We extract the details and compare with the market",
+      "We extract details and compare with the market",
       "You get the deal grade, risks, and what to check"
     ],
     "modes": {
@@ -437,17 +442,25 @@
         "emailLabel": "Your Email (optional)",
         "emailPlaceholder": "name@example.com",
         "submit": "Submit Bug Report",
+        "submitting": "Submitting...",
+        "error": "Could not send the bug report. Please try again.",
         "successTitle": "Report Received!",
         "successMessage": "Thank you for helping us make FaceAuto better. We've logged your report for investigation.",
         "close": "Close"
       },
+      "streamTitle": "What our community says",
+      "anonymous": "Anonymous",
       "reviewModal": {
         "title": "Write a Community Review",
         "subtitle": "Tell others how FaceAuto helped you evaluate car prices and find deals.",
         "ratingLabel": "Your Rating",
+        "nameLabel": "Your Name (optional)",
+        "namePlaceholder": "e.g. Alex (or leave empty for Anonymous)",
         "feedbackLabel": "Your Feedback",
         "feedbackPlaceholder": "What do you like about FaceAuto? What could be improved?",
         "submit": "Submit Review",
+        "submitting": "Submitting...",
+        "error": "Could not save your review. Please try again.",
         "successTitle": "Thank You!",
         "successMessage": "Your review has been submitted to the community.",
         "close": "Close"
@@ -478,7 +491,8 @@
       "features": "Features",
       "pricing": "Pricing",
       "terms": "Terms and Conditions",
-      "privacy": "Privacy Policy"
+      "privacy": "Privacy Policy",
+      "contact": "Contact"
     }
   },
   "listings": {
@@ -936,10 +950,17 @@
       "limitedSupport": " Limited price support (10–19 listings).",
       "chartAriaLabel": "Offer price and observed range",
       "asking": "Asking price",
+      "realPrice": "Real price (asking)",
+      "expectedPrice": "Expected price",
+      "expectedPriceSub": "Mileage-adjusted",
+      "marketMedian": "Market median (P50)",
+      "difference": "Gap vs. expected",
+      "mileageAdj": "mileage adj.",
       "median": "Median (P50)",
       "percentile10": "10th percentile (P10)",
       "percentile90": "90th percentile (P90)",
       "deviation": "The asking price is {{percent}}% {{direction}} the observed median. The P10–P90 range covers the central area of asking prices in the database and does not guarantee the selling price.",
+      "deviationExpected": "The real price ({{actual}} €) is {{percent}}% {{direction}} the expected price ({{expected}} €), calculated from the market median ({{median}} €) adjusted for vehicle mileage.",
       "below": "below",
       "above": "above",
       "equal": "from",
@@ -949,11 +970,30 @@
       "distributionBadge": "Real market price distribution ({{count}} listings in DB)",
       "distributionDensity": "High listing density"
     },
+    "steps": {
+      "mileageStep": "Step 1 · Mileage Check",
+      "priceStep": "Step 2 · Real Price vs. Expected Price",
+      "specStep": "Step 3 · Specifications"
+    },
+    "breakdown": {
+      "title": "Risk points breakdown",
+      "mileage": "Mileage",
+      "price": "Price",
+      "specs": "Specs",
+      "rarity": "Rarity",
+      "pointsAdded": "Risk points added",
+      "pts": "pts"
+    },
     "mileage": {
       "label": "Mileage",
       "unspecified": "Unspecified",
       "inListing": "In listing",
+      "realMileage": "Real mileage",
+      "medianShort": "Median",
       "observedMedian": "Observed median",
+      "deviation": "Deviation from median",
+      "normalBand": "Normal zone (±25%)",
+      "youngLeniency": "Young-vehicle tolerance applied (~{{age}} yr)",
       "examplesAvailable": "Available examples",
       "unavailable": "Unavailable",
       "notEvaluated": "Not evaluated",
@@ -1060,7 +1100,9 @@
       "years": "years",
       "flaggedMileage": "{{message}} The comparison uses",
       "mileageEscalating": "Mileage deviates substantially from the median; its contribution increases progressively. The comparison uses",
-      "mileageCompared": "{{description}} compared with"
+      "mileageCompared": "{{description}} compared with",
+      "mileageFirstSummary": "Step 1 (Mileage): listing mileage deviates by {{percent}}% from the peer median ({{median}} km), adding +{{points}} risk points.",
+      "priceExpectedSummary": "Step 2 (Price vs. Expected Price): real price ({{actual}} €) is {{percent}}% {{direction}} expected price ({{expected}} €), adding +{{points}} risk points."
     }
   },
   "fields": {
@@ -1399,6 +1441,21 @@
         "Elveția": "Switzerland",
         "Marea Britanie": "United Kingdom",
         "Spania": "Spain"
+      },
+      "state": {
+        "Cu rulaj": "Used",
+        "Uzat": "Worn",
+        "Necesită reparații": "Needs repairs",
+        "Nou": "New",
+        "Nouă": "New",
+        "Avariat": "Damaged",
+        "Used": "Used",
+        "New": "New"
+      },
+      "seller_type": {
+        "Persoană fizică": "Private seller",
+        "Dealer auto": "Auto dealer",
+        "Persoană juridică": "Legal entity"
       }
     }
   },
@@ -1762,5 +1819,85 @@
       }
     },
     "backHome": "Back to Homepage"
+  },
+  "legal": {
+    "lastUpdated": "Last updated: November 2026",
+    "terms": {
+      "badge": "Legal Document",
+      "title": "Terms and Conditions",
+      "subtitle": "Rules governing the use of the FaceAuto platform for used-car market analytics, price estimation, and risk assessment.",
+      "sections": [
+        {
+          "title": "Acceptance of Terms",
+          "body": "By accessing or using the FaceAuto platform, you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, please discontinue using the service."
+        },
+        {
+          "title": "Platform Purpose and Informational Nature",
+          "body": "FaceAuto provides algorithmic analytics for the used-car market in Moldova, including market price estimation, Deal Score grading, anomaly risk analysis, and side-by-side vehicle comparison.",
+          "points": [
+            "All scores, price estimates, and risk indicators are strictly informational and statistical.",
+            "FaceAuto does not own any listed vehicles, does not broker transactions, and does not guarantee the mechanical or legal condition of any car.",
+            "Purchasing decisions remain solely the user's responsibility; we always recommend an in-person inspection, VIN history check, and document verification before buying."
+          ]
+        },
+        {
+          "title": "User Accounts",
+          "body": "To save favourite listings, search filters, comparisons, and risk assessments, you may register a personal account.",
+          "points": [
+            "You are responsible for safeguarding your login credentials and all activity performed under your account.",
+            "You agree to provide accurate details and not to misuse, scrape excessively, or disrupt the platform."
+          ]
+        },
+        {
+          "title": "Third-Party Listings and External Sources",
+          "body": "FaceAuto aggregates and analyzes publicly available listing data from external automotive marketplaces (such as 999.md). Original listing availability, prices, and descriptions may change or be removed by sellers at any time without notice."
+        },
+        {
+          "title": "Limitation of Liability and Updates",
+          "body": "FaceAuto is provided on an 'as is' basis. We are not liable for financial losses or purchasing decisions made based on displayed estimates. We may update these terms periodically, with changes taking effect upon publication on this page."
+        }
+      ]
+    },
+    "privacy": {
+      "badge": "Data Protection",
+      "title": "Privacy Policy",
+      "subtitle": "How we collect, use, and protect your personal information when you use FaceAuto.",
+      "sections": [
+        {
+          "title": "Information We Collect",
+          "body": "We collect only the information necessary to operate your account and personalize your experience:",
+          "points": [
+            "Account details: name, email address, optional phone number, and profile type (private seller or dealer).",
+            "User-saved content: favourite cars, saved search filters, comparisons, and saved risk reports.",
+            "Local technical preferences: interface language (RO/EN/RU) and active vehicle comparator selection."
+          ]
+        },
+        {
+          "title": "How We Use Your Data",
+          "body": "Your information is used solely to deliver and improve FaceAuto features:",
+          "points": [
+            "Secure authentication and management of your FaceAuto account.",
+            "Storing and syncing your favourite vehicles, search criteria, and risk evaluations.",
+            "Maintaining platform security, reliability, and performance."
+          ]
+        },
+        {
+          "title": "Storage and Security",
+          "body": "User passwords are stored exclusively in hashed form, and account access is protected using modern authentication mechanisms. We never sell or rent your personal data to third parties."
+        },
+        {
+          "title": "Your Rights",
+          "body": "You have the right to access, update, or remove your personal data at any time:",
+          "points": [
+            "You can edit your profile details and change your password directly from the Profile page.",
+            "You can delete any saved cars, searches, comparisons, or risk reports from your account at any time."
+          ]
+        },
+        {
+          "title": "Policy Updates",
+          "body": "We may revise this Privacy Policy from time to time to reflect platform improvements or legal requirements. The latest version is always published on this page."
+        }
+      ]
+    }
   }
 }

@@ -16,6 +16,31 @@
   <link rel="icon" type="image/png" sizes="512x512" href="/icon1.png" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    html[data-theme="dark"],
+    html[data-theme="dark"] body {
+      background-color: #0B111A;
+      color: #CBD5E1;
+      color-scheme: dark;
+    }
+    html[data-theme="light"],
+    html[data-theme="light"] body {
+      background-color: #F5F7F6;
+      color: #54666E;
+      color-scheme: light;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("faceauto_theme") === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <title>FaceAuto</title>
 </head>
   <body>

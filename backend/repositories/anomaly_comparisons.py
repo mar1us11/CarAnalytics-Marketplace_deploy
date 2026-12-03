@@ -26,9 +26,13 @@ class AnomalyComparisonsRepository:
             statement = statement.where(Listing.id != listing_id)
 
         if year is None:
+            if fuel_type is not None:
+                prices = self.db.scalars(statement.where(Listing.fuel_type == fuel_type)).all()
+                if len(prices) >= min_samples:
+                    return prices
             return self.db.scalars(statement).all()
 
-        # Tier 1 (Tight): fuel_type + engine +-0.3 + year +-1
+        # Tier 1 (Tight): fuel_type + engine +-0.35 + year +-1
         if fuel_type is not None and engine is not None:
             try:
                 eng_val = float(engine)
@@ -44,7 +48,7 @@ class AnomalyComparisonsRepository:
             except (ValueError, TypeError):
                 pass
 
-        # Tier 1b: fuel_type + year +- 1
+        # Tier 1b: KEEP fuel_type + sliding year window +-1
         if fuel_type is not None:
             stmt_t1b = statement.where(
                 Listing.fuel_type == fuel_type,
@@ -54,30 +58,40 @@ class AnomalyComparisonsRepository:
             if len(prices) >= min_samples:
                 return prices
 
+            # Tier 1c: KEEP fuel_type + wider sliding year window +-2 before dropping fuel_type
+            stmt_t1c = statement.where(
+                Listing.fuel_type == fuel_type,
+                Listing.year.between(year - 2, year + 2)
+            )
+            prices = self.db.scalars(stmt_t1c).all()
+            if len(prices) >= min_samples:
+                return prices
+
+        # Only after fuel-preserving sliding windows have < min_samples, drop fuel_type:
         # Tier 2: Exact Year (all fuels)
         stmt_exact = statement.where(Listing.year == year)
         prices = self.db.scalars(stmt_exact).all()
         if len(prices) >= min_samples:
             return prices
 
-        # Tier 3: Dynamic Window +- 1 Year
+        # Tier 3: Dynamic Window +- 1 Year (all fuels)
         stmt_w1 = statement.where(Listing.year.between(year - 1, year + 1))
         prices = self.db.scalars(stmt_w1).all()
         if len(prices) >= min_samples:
             return prices
 
-        # Tier 4: Dynamic Window +- 2 Years
+        # Tier 4: Dynamic Window +- 2 Years (all fuels)
         stmt_w2 = statement.where(Listing.year.between(year - 2, year + 2))
         prices = self.db.scalars(stmt_w2).all()
         if len(prices) >= min_samples:
             return prices
 
-        # Tier 5: Fallback to entire generation
+        # Tier 5: Fallback to entire generation (all fuels)
         return self.db.scalars(statement).all()
 
     def get_characteristics(self, brand, model, generation, listing_id=None, year=None, fuel_type=None, engine=None, min_samples=15):
         statement = select(
-            CarListing.year, CarListing.mileage, CarListing.engine, CarListing.fuel_type,
+            CarListing.price_eur, CarListing.year, CarListing.mileage, CarListing.engine, CarListing.fuel_type,
             CarListing.gearbox, CarListing.drivetrain, CarListing.body_type,
         ).where(CarListing.brand == brand, CarListing.model == model)
         if generation is not None:
@@ -86,9 +100,16 @@ class AnomalyComparisonsRepository:
             statement = statement.where(CarListing.id != listing_id)
 
         if year is None:
+            if fuel_type is not None:
+                try:
+                    chars = self.db.execute(statement.where(CarListing.fuel_type == fuel_type)).mappings().all()
+                    if len(chars) >= min_samples:
+                        return chars
+                except Exception:
+                    pass
             return self.db.execute(statement).mappings().all()
 
-        # Tier 1 (Tight): fuel_type + engine +-0.3 + year +-1
+        # Tier 1 (Tight): fuel_type + engine +-0.35 + year +-1
         if fuel_type is not None and engine is not None:
             try:
                 eng_val = float(engine)
@@ -104,7 +125,7 @@ class AnomalyComparisonsRepository:
             except (ValueError, TypeError, Exception):
                 pass
 
-        # Tier 1b: fuel_type + year +- 1
+        # Tier 1b: KEEP fuel_type + sliding year window +-1
         if fuel_type is not None:
             try:
                 stmt_t1b = statement.where(
@@ -114,28 +135,38 @@ class AnomalyComparisonsRepository:
                 chars = self.db.execute(stmt_t1b).mappings().all()
                 if len(chars) >= min_samples:
                     return chars
+
+                # Tier 1c: KEEP fuel_type + wider sliding year window +-2 before dropping fuel_type
+                stmt_t1c = statement.where(
+                    CarListing.fuel_type == fuel_type,
+                    CarListing.year.between(year - 2, year + 2)
+                )
+                chars = self.db.execute(stmt_t1c).mappings().all()
+                if len(chars) >= min_samples:
+                    return chars
             except Exception:
                 pass
 
-        # Tier 2: Exact Year
+        # Only after fuel-preserving sliding windows have < min_samples, drop fuel_type:
+        # Tier 2: Exact Year (all fuels)
         stmt_exact = statement.where(CarListing.year == year)
         chars = self.db.execute(stmt_exact).mappings().all()
         if len(chars) >= min_samples:
             return chars
 
-        # Tier 3: Dynamic Window +- 1 Year
+        # Tier 3: Dynamic Window +- 1 Year (all fuels)
         stmt_w1 = statement.where(CarListing.year.between(year - 1, year + 1))
         chars = self.db.execute(stmt_w1).mappings().all()
         if len(chars) >= min_samples:
             return chars
 
-        # Tier 4: Dynamic Window +- 2 Years
+        # Tier 4: Dynamic Window +- 2 Years (all fuels)
         stmt_w2 = statement.where(CarListing.year.between(year - 2, year + 2))
         chars = self.db.execute(stmt_w2).mappings().all()
         if len(chars) >= min_samples:
             return chars
 
-        # Tier 5: Fallback to entire generation
+        # Tier 5: Fallback to entire generation (all fuels)
         return self.db.execute(statement).mappings().all()
 
     def get_listing_text_signals(self, listing_id):

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +10,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import AccountLayout from "../components/AccountLayout";
+import { translateCarValue } from "../utils/carTranslations";
 
 import "./SavedItemsPage.css";
 import "./MyListingsPage.css";
@@ -46,6 +47,8 @@ function formatDate(dateStr, language) {
 
 export default function MyListingsPage() {
   const { t, i18n } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -78,7 +81,7 @@ export default function MyListingsPage() {
       } catch (err) {
         if (!cancelled) {
           setError(
-            err?.message || t("myListings.errors.load")
+            err?.message || tRef.current("myListings.errors.load")
           );
         }
       } finally {
@@ -93,7 +96,7 @@ export default function MyListingsPage() {
     return () => {
       cancelled = true;
     };
-  }, [user, t]);
+  }, [user]);
 
   async function handleDelete(id) {
     if (busy) return;
@@ -307,7 +310,7 @@ export default function MyListingsPage() {
                     <h2>
                       {item.brand} {item.model}{" "}
                       {item.generation
-                        ? `· ${item.generation}`
+                        ? `· ${translateCarValue(t, "generation", item.generation)}`
                         : ""}
                     </h2>
                   </div>
@@ -354,7 +357,7 @@ export default function MyListingsPage() {
                         </span>
 
                         <span className="my-listing-spec-val">
-                          {item.fuel_type}
+                          {translateCarValue(t, "fuel_type", item.fuel_type)}
                         </span>
                       </div>
                     )}
@@ -366,7 +369,7 @@ export default function MyListingsPage() {
                         </span>
 
                         <span className="my-listing-spec-val">
-                          {item.gearbox}
+                          {translateCarValue(t, "gearbox", item.gearbox)}
                         </span>
                       </div>
                     )}
@@ -390,7 +393,7 @@ export default function MyListingsPage() {
                         </span>
 
                         <span className="my-listing-spec-val">
-                          {item.horsepower} CP
+                          {item.horsepower} {t("carCard.horsepowerUnit")}
                         </span>
                       </div>
                     )}
@@ -402,7 +405,7 @@ export default function MyListingsPage() {
                         </span>
 
                         <span className="my-listing-spec-val">
-                          {item.body_type}
+                          {translateCarValue(t, "body_type", item.body_type)}
                         </span>
                       </div>
                     )}
@@ -414,7 +417,7 @@ export default function MyListingsPage() {
                         </span>
 
                         <span className="my-listing-spec-val">
-                          {item.drivetrain}
+                          {translateCarValue(t, "drivetrain", item.drivetrain)}
                         </span>
                       </div>
                     )}
@@ -424,7 +427,7 @@ export default function MyListingsPage() {
                     {item.state && (
                       <span className="my-listing-chip">
                         {t("myListings.chips.condition", {
-                          value: item.state,
+                          value: translateCarValue(t, "state", item.state),
                         })}
                       </span>
                     )}
@@ -448,7 +451,7 @@ export default function MyListingsPage() {
                     {item.seller_type && (
                       <span className="my-listing-chip">
                         {t("myListings.chips.seller", {
-                          value: item.seller_type,
+                          value: translateCarValue(t, "seller_type", item.seller_type),
                         })}
                       </span>
                     )}
@@ -458,8 +461,11 @@ export default function MyListingsPage() {
                         {t(
                           "myListings.chips.registration",
                           {
-                            value:
-                              item.registration_country,
+                            value: translateCarValue(
+                              t,
+                              "registration_country",
+                              item.registration_country
+                            ),
                           }
                         )}
                       </span>
@@ -468,8 +474,11 @@ export default function MyListingsPage() {
                     {(item.class_ || item.class) && (
                       <span className="my-listing-chip">
                         {t("myListings.chips.class", {
-                          value:
-                            item.class_ || item.class,
+                          value: translateCarValue(
+                            t,
+                            "class",
+                            item.class_ || item.class
+                          ),
                         })}
                       </span>
                     )}

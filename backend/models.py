@@ -178,3 +178,28 @@ class ListingPriceHistory(Base):
     price_eur = Column(Float, nullable=False)
     scraped_at = Column(DateTime(timezone=True), nullable=False, index=True)
 
+
+class Review(Base):
+    __tablename__ = "reviews"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    author_name = Column(String(120), nullable=True)
+    rating = Column(Integer, nullable=False)
+    feedback = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class BugReport(Base):
+    __tablename__ = "bug_reports"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    bug_type = Column(String(50), nullable=False, default="other")
+    description = Column(Text, nullable=False)
+    reporter_email = Column(String(255), nullable=True)
+    page_url = Column(String(500), nullable=True)
+    email_sent = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
