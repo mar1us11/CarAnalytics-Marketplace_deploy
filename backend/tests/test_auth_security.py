@@ -229,7 +229,8 @@ class AuthSecurityAndResetTests(unittest.TestCase):
                     break
         self.assertTrue(hit_429, "Expected 429 Too Many Requests after repeated failed logins")
 
-    def test_forgot_and_reset_password_end_to_end(self):
+    @patch("routers.users.email_delivery_configured", return_value=True)
+    def test_forgot_and_reset_password_end_to_end(self, _configured):
         user, old_cookies = self._register_and_login("carol@example.com", "OldPassword1!")
 
         # 1. Unknown email gets identical 200 OK without scheduling an email

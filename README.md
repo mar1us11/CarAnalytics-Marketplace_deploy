@@ -18,3 +18,13 @@ If you are developing a production application, we recommend using TypeScript wi
 ## Price estimate API
 
 The backend exposes `POST /price-estimate` for listing based vehicle price estimates. Start the API with `python -m uvicorn main:app --app-dir backend --reload`, then open `http://127.0.0.1:8000/docs` to try the endpoint.
+
+## Deployment
+
+Cloudflare builds from `frontend/` with `npm run build`. Wrangler reads `frontend/wrangler.jsonc` to serve React routes through the SPA fallback. Do not add a catch-all `_redirects` rewrite to `index.html`: it creates a redirect loop on Workers.
+
+`GET /listings` returns at most 100 rows and accepts `limit` (1–100) and `offset`. Use `/listings/paginated` for totals and page counts; never load the full inventory into a single response.
+
+For email on Cloud Run, configure `BREVO_API_KEY` as a runtime secret and `BREVO_SENDER_EMAIL` as a sender verified in Brevo. `BUG_REPORT_EMAIL` chooses the bug-report recipient. `FRONTEND_ORIGIN` must be the deployed frontend URL so reset links return to the website. Local `.env` files are not deployed. An SMTP fallback requires `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`; port 587 requires STARTTLS and port 465 uses implicit TLS. Without an email provider, password-reset requests return 503 and bug reports remain saved in the database.
+
+Use a stable, strong `SECRET_KEY` shared by all Cloud Run instances so sessions survive restarts. Keep credentials in runtime environment variables or Secret Manager, never in Git.

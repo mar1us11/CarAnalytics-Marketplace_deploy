@@ -87,8 +87,14 @@ def get_user_queries_service(db: Session = Depends(get_db)) -> UserQueriesServic
 
 
 @router.get("/listings", response_model=list[ListingResponse])
-def search_listings(filters: Annotated[ListingFilters, Depends()], service: Annotated[ListingsService, Depends(get_listings_service)]):
-    return service.search(filters)
+def search_listings(
+    filters: Annotated[ListingFilters, Depends()],
+    service: Annotated[ListingsService, Depends(get_listings_service)],
+    limit: int = Query(100, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    """Return a bounded list; use /listings/paginated for totals and page counts."""
+    return service.search(filters, limit=limit, offset=offset)
 
 
 @router.get("/listings/paginated", response_model=PaginatedListingsResponse)

@@ -34,6 +34,10 @@ def build_password_reset_url(raw_token: str) -> str:
     return f"{origin}/reset-password?{query}"
 
 
+def email_delivery_configured() -> bool:
+    return bool(_get_setting("BREVO_API_KEY") or _get_setting("SMTP_HOST"))
+
+
 def _build_reset_email_bodies(
     *,
     user_name: str | None,
@@ -187,12 +191,6 @@ def send_password_reset_email(
                 f"[AUTH EMAIL] Cannot email {to_email}: neither BREVO_API_KEY nor SMTP_HOST is set in backend/.env.",
                 flush=True,
             )
-            env_name = (_get_setting("ENVIRONMENT") or _get_setting("APP_ENV") or "development").lower()
-            if env_name not in {"production", "prod"}:
-                print(
-                    f"[AUTH EMAIL][DEV ONLY] Password reset link for {to_email}: {reset_url}",
-                    flush=True,
-                )
         return False
 
     raw_port = _get_setting("SMTP_PORT", "587") or "587"
@@ -222,11 +220,8 @@ def send_password_reset_email(
         else:
             with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
                 server.ehlo()
-                try:
-                    server.starttls()
-                    server.ehlo()
-                except smtplib.SMTPException:
-                    pass
+                server.starttls()
+                server.ehlo()
                 if smtp_user and smtp_password:
                     server.login(smtp_user, smtp_password)
                 server.send_message(msg)

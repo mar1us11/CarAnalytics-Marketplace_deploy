@@ -11,8 +11,8 @@ class ListingsService:
     def __init__(self, repository: ListingsRepository):
         self.repository = repository
 
-    def search(self, filters):
-        return self.repository.get_all(filters)
+    def search(self, filters, limit=100, offset=0):
+        return self.repository.get_all(filters, limit=limit, offset=offset)
 
     def search_paginated(self, filters, page: int, limit: int):
         items, total = self.repository.get_page(filters, page, limit)

@@ -35,7 +35,7 @@ from security import (
     verify_password,
     verify_password_constant_time,
 )
-from services.auth_email import build_password_reset_url, send_password_reset_email
+from services.auth_email import build_password_reset_url, email_delivery_configured, send_password_reset_email
 from services.rate_limit import auth_rate_limiter, get_client_ip
 
 router = APIRouter(
@@ -465,6 +465,14 @@ def forgot_password(
     normalized_email = payload.email.strip().lower()
     auth_rate_limiter.check(f"forgot:ip:{client_ip}", limit=8, window_seconds=900)
     auth_rate_limiter.check(f"forgot:email:{normalized_email}", limit=4, window_seconds=900)
+
+    # Check before looking up the account so unavailable delivery never reveals
+    # whether an address is registered or claims a link was sent when it cannot be.
+    if not email_delivery_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password reset email is temporarily unavailable. Please try again later.",
+        )
 
     user = db.query(User).filter(func.lower(User.email) == normalized_email).first()
     if user is not None:

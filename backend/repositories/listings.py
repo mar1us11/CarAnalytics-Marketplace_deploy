@@ -103,8 +103,9 @@ class ListingsRepository:
         ordered_column = column.desc().nullslast() if direction == "desc" else column.asc().nullslast()
         return statement.order_by(ordered_column, Listing.id.asc())
 
-    def get_all(self, filters):
-        return self.db.scalars(self.filtered_statement(filters)).all()
+    def get_all(self, filters, limit=100, offset=0):
+        statement = self.filtered_statement(filters).offset(offset).limit(limit)
+        return self.db.scalars(statement).all()
 
     def get_page(self, filters, page: int, limit: int):
         statement = self.filtered_statement(filters)
