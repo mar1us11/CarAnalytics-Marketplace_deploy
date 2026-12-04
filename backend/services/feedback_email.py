@@ -71,6 +71,7 @@ def _send_via_brevo(
             timeout=10.0,
         )
         if 200 <= response.status_code < 300:
+            print(f"[BUG EMAIL] Brevo accepted bug report #{report_id}.", flush=True)
             return True
         logger.error(
             "Brevo rejected bug report #%s (status=%s, body=%r).",

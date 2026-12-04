@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 os.environ["DATABASE_URL"] = "sqlite://"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fastapi import BackgroundTasks, HTTPException
+from fastapi import HTTPException
 from routers.users import forgot_password
 from schemas import ForgotPasswordRequest
 from services import auth_email, feedback_email
@@ -28,7 +28,7 @@ class EmailDeliveryTests(unittest.TestCase):
         with patch("services.auth_email._get_setting", return_value=""):
             for email in ("existing@example.com", "unknown@example.com"):
                 with self.subTest(email=email), self.assertRaises(HTTPException) as caught:
-                    forgot_password(ForgotPasswordRequest(email=email), request, BackgroundTasks(), db)
+                    forgot_password(ForgotPasswordRequest(email=email), request, db)
                 self.assertEqual(caught.exception.status_code, 503)
         db.query.assert_not_called()
 

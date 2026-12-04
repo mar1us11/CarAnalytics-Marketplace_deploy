@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from fastapi import BackgroundTasks, HTTPException, Response
+from fastapi import HTTPException, Response
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from starlette.requests import Request
@@ -233,32 +233,24 @@ class AuthSecurityAndResetTests(unittest.TestCase):
     def test_forgot_and_reset_password_end_to_end(self, _configured):
         user, old_cookies = self._register_and_login("carol@example.com", "OldPassword1!")
 
-        # 1. Unknown email gets identical 200 OK without scheduling an email
-        bg_unknown = BackgroundTasks()
+        # 1. Unknown email gets identical 200 OK without sending an email
         res_unknown = forgot_password(
             ForgotPasswordRequest(email="nobody@example.com"),
             _make_request(client_ip="198.51.100.1"),
-            bg_unknown,
             self.db,
         )
-        self.assertEqual(len(bg_unknown.tasks), 0)
 
-        # 2. Known email gets identical 200 OK, stores hashed token, and queues email task
+        # 2. Known email stores a hashed token and sends before returning.
         captured_urls = []
-        bg_known = BackgroundTasks()
         with patch("routers.users.send_password_reset_email") as mock_send:
             res_known = forgot_password(
                 ForgotPasswordRequest(email="CAROL@example.com"),
                 _make_request(client_ip="198.51.100.2"),
-                bg_known,
                 self.db,
             )
             self.assertEqual(res_known["message"], res_unknown["message"])
-            self.assertEqual(len(bg_known.tasks), 1)
-            task = bg_known.tasks[0]
-            captured_urls.append(task.kwargs["reset_url"])
-            task.func(*task.args, **task.kwargs)
             mock_send.assert_called_once()
+            captured_urls.append(mock_send.call_args.kwargs["reset_url"])
 
         reset_url = captured_urls[0]
         raw_token = reset_url.split("token=", 1)[1]

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import os
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 import jwt
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -458,7 +458,6 @@ def logout_all_sessions(
 def forgot_password(
     payload: ForgotPasswordRequest,
     request: Request,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
     client_ip = get_client_ip(request)
@@ -493,8 +492,9 @@ def forgot_password(
         db.commit()
 
         reset_url = build_password_reset_url(raw_token)
-        background_tasks.add_task(
-            send_password_reset_email,
+        # Complete delivery before responding so request-based Cloud Run CPU
+        # allocation cannot suspend the email task after the response.
+        send_password_reset_email(
             to_email=user.email,
             user_name=user.name,
             reset_url=reset_url,

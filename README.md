@@ -27,4 +27,6 @@ Cloudflare builds from `frontend/` with `npm run build`. Wrangler reads `fronten
 
 For email on Cloud Run, configure `BREVO_API_KEY` as a runtime secret and `BREVO_SENDER_EMAIL` as a sender verified in Brevo. `BUG_REPORT_EMAIL` chooses the bug-report recipient. `FRONTEND_ORIGIN` must be the deployed frontend URL so reset links return to the website. Local `.env` files are not deployed. An SMTP fallback requires `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`; port 587 requires STARTTLS and port 465 uses implicit TLS. Without an email provider, password-reset requests return 503 and bug reports remain saved in the database.
 
+Email provider requests finish before the HTTP response is returned, because request-based Cloud Run instances may suspend background work after responding. Bug-report delivery logs distinguish Brevo acceptance from provider rejection; acceptance does not guarantee inbox delivery.
+
 Use a stable, strong `SECRET_KEY` shared by all Cloud Run instances so sessions survive restarts. Keep credentials in runtime environment variables or Secret Manager, never in Git.

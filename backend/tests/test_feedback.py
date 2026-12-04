@@ -168,6 +168,24 @@ class FeedbackRouterTests(unittest.TestCase):
             saved = db.get(BugReport, body["id"])
             self.assertIsNotNone(saved)
 
+    def test_bug_email_completes_before_http_response_starts(self):
+        env = {"BREVO_API_KEY": "test-key", "SMTP_HOST": ""}
+        with patch.dict(os.environ, env), patch(
+            "routers.feedback.send_bug_report_email", return_value=True
+        ) as send_email:
+            async def request_bound_app(scope, receive, send):
+                async def checked_send(message):
+                    if message["type"] == "http.response.start":
+                        send_email.assert_called_once()
+                    await send(message)
+                await self.client.app(scope, receive, checked_send)
+
+            with TestClient(request_bound_app) as client:
+                response = client.post("/feedback/bugs", json={
+                    "type": "ui", "description": "Request-bound email delivery check",
+                })
+            self.assertEqual(response.status_code, 201)
+
     def test_bug_report_sends_smtp_email_to_default_address_and_persists(self):
         mock_smtp_instance = MagicMock()
         mock_smtp_cls = MagicMock()

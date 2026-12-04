@@ -5,7 +5,7 @@ from typing import Optional
 
 from dotenv import dotenv_values
 import jwt
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -68,7 +68,7 @@ def _deliver_bug_report_email(
                     row.email_sent = True
                     bg_db.commit()
     except Exception:
-        logger.exception("Unexpected error during background bug report #%s delivery.", report_id)
+        logger.exception("Unexpected error during bug report #%s delivery.", report_id)
 
 
 @router.get("/reviews", response_model=list[ReviewResponse])
@@ -112,7 +112,6 @@ def _get_env_or_dotenv(key: str) -> str:
 @router.post("/bugs", response_model=BugReportResponse, status_code=status.HTTP_201_CREATED)
 def create_bug_report(
     payload: BugReportCreate,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user),
 ):
@@ -133,8 +132,9 @@ def create_bug_report(
     smtp_host = _get_env_or_dotenv("SMTP_HOST")
 
     if brevo_key or smtp_host:
-        background_tasks.add_task(
-            _deliver_bug_report_email,
+        # Cloud Run may suspend CPU after the response. Finish provider delivery
+        # while this request is still active; the report is already persisted.
+        _deliver_bug_report_email(
             bind=db.get_bind(),
             report_id=report.id,
             bug_type=report.bug_type,
