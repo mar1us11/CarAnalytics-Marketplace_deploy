@@ -46,11 +46,13 @@ def archive(cur, run, source, destination, phase):
     cur.execute(sql.SQL("""INSERT INTO {} ({},snapshot_at,batch_id,snapshot_phase)
         SELECT {},NOW(),%s,%s FROM {}""").format(
             sql.Identifier(destination), field_names, field_names, sql.Identifier(source)), (run.id, phase))
-    log(f"Staged archive: {cur.rowcount:,} {phase} rows in {destination}, including scores; awaiting commit.")
+    archived_count = cur.rowcount
+    log(f"Staged archive: {archived_count:,} {phase} rows in {destination}, including scores; awaiting commit.")
     cur.execute("INSERT INTO scrape_pipeline_archives(run_id,table_name,phase) VALUES (%s,%s,%s)",
                 (run.id, destination, phase))
     cur.execute(sql.SQL("CREATE INDEX IF NOT EXISTS {} ON {} (id,snapshot_at DESC,archive_id DESC)").format(
         sql.Identifier(f"idx_{destination}_latest_listing"), sql.Identifier(destination)))
+    return archived_count
 
 
 def replace_current(cur, target, staged):
@@ -67,7 +69,9 @@ def replace_current(cur, target, staged):
     field_names = names(definitions)
     cur.execute(sql.SQL("INSERT INTO {} ({}) SELECT {} FROM {}").format(
         sql.Identifier(target), field_names, field_names, sql.Identifier(staged)))
-    log(f"Prepared {cur.rowcount:,} rows for {target}; awaiting transaction commit.")
+    published_count = cur.rowcount
+    log(f"Prepared {published_count:,} rows for {target}; awaiting transaction commit.")
+    return published_count
 
 
 def table_count(cur, table):
@@ -88,8 +92,10 @@ def check_publishable(cur, run, allow_large_drop=False):
     expected = outcomes.get("copied", 0) + outcomes.get("scraped", 0)
     if table_count(cur, "listings_temp") != expected:
         raise PipelineError("Raw staging count differs from the detail checkpoints. Publication refused.")
+    staging_counts = {}
     for current, staged in (("listings", "listings_temp"), ("listings_cleaned", "listings_cleaned_temp")):
         before, after = table_count(cur, current), table_count(cur, staged)
+        staging_counts[staged] = after
         log(f"Pre-publication check: {current}: {before:,} current -> {after:,} staged.")
         if after == 0:
             raise PipelineError("Empty staging cannot replace current inventory.")
@@ -107,6 +113,7 @@ def check_publishable(cur, run, allow_large_drop=False):
     cur.execute("SELECT COUNT(*) FROM listings_cleaned_temp c WHERE NOT EXISTS (SELECT 1 FROM listings_temp r WHERE r.id=c.id)")
     if cur.fetchone()[0]:
         raise PipelineError("Cleaned staging contains rows outside raw staging.")
+    return staging_counts
 
 
 def publish(run, allow_large_drop=False):
@@ -118,7 +125,9 @@ def publish(run, allow_large_drop=False):
             for table in ("listings", "listings_cleaned"):
                 if columns(cur, table):
                     cur.execute(sql.SQL("LOCK TABLE {} IN ACCESS EXCLUSIVE MODE").format(sql.Identifier(table)))
-            check_publishable(cur, run, allow_large_drop)
+            # Keep the staging rows stable from validation through archival and cleanup.
+            cur.execute("LOCK TABLE listings_temp, listings_cleaned_temp IN ACCESS EXCLUSIVE MODE")
+            staging_counts = check_publishable(cur, run, allow_large_drop)
             log("Applying model classes to cleaned staging.")
             ensure_columns(cur, "listings_cleaned_temp", {"class": "TEXT", "Score": "NUMERIC"})
             cur.execute("""UPDATE listings_cleaned_temp AS listing SET class=mc.market_segment
@@ -132,12 +141,17 @@ def publish(run, allow_large_drop=False):
                 preserve_current_fields(cur, current, staged)
                 # Initial baseline and every outgoing batch are archived before replacement.
                 archive(cur, run, current, history, "outgoing")
-                archive(cur, run, staged, history, "incoming")
-                replace_current(cur, current, staged)
+                expected_count = staging_counts[staged]
+                if archive(cur, run, staged, history, "incoming") != expected_count:
+                    raise PipelineError(f"Incoming archive did not copy all rows from {staged}.")
+                if replace_current(cur, current, staged) != expected_count:
+                    raise PipelineError(f"Publication did not copy all rows from {staged} to {current}.")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_listings_cleaned_id ON listings_cleaned(id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_listings_cleaned_brand_model ON listings_cleaned(brand,model)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_listings_cleaned_price_eur ON listings_cleaned(price_eur)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_listings_cleaned_mileage ON listings_cleaned(mileage)")
+            # PostgreSQL rolls back TRUNCATE with the archive and live writes if publication fails.
+            cur.execute("TRUNCATE TABLE listings_temp, listings_cleaned_temp")
             run.finish(cur, "publish")
         conn.commit()
     except BaseException:
@@ -147,7 +161,7 @@ def publish(run, allow_large_drop=False):
             log("Database connection lost; rerun will check the stored publication checkpoint.")
         log("Publication interrupted. Uncommitted changes roll back; a committed batch is skipped on retry.")
         raise
-    log("COMMITTED: current tables, archives, scores and publication checkpoint are consistent.")
+    log("COMMITTED: current tables, archives, scores and publication checkpoint are consistent. Staging space released.")
 
 
 def main():

@@ -7,6 +7,13 @@ import { useTheme } from "../context/ThemeContext";
 import "./AuthenticationPages.css";
 import PasswordInput from "../components/PasswordInput";
 
+function getSafeRedirectPath(from) {
+  if (typeof from === "string" && from.startsWith("/") && !from.startsWith("//")) {
+    return from;
+  }
+  return "/";
+}
+
 function AutentificarePage() {
   const { login } = useAuth();
   const { isDark } = useTheme();
@@ -18,6 +25,7 @@ function AutentificarePage() {
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,17 +39,22 @@ function AutentificarePage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
+    setError("");
+    setSubmitting(true);
 
     try {
       await login({
-        email: form.email,
+        email: form.email.trim(),
         password: form.password,
       });
 
-      const destination = location.state?.from || "/";
+      const destination = getSafeRedirectPath(location.state?.from);
       navigate(destination, { replace: true });
-    } catch (error) {
-      setError(error.message || t("login.error"));
+    } catch (err) {
+      setError(err.message || t("login.error"));
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -62,25 +75,35 @@ function AutentificarePage() {
           className="auth-input"
           name="email"
           type="email"
+          autoComplete="email"
           placeholder={t("login.email")}
           value={form.email}
           onChange={handleChange}
+          disabled={submitting}
           required
         />
 
         <PasswordInput
           name="password"
+          autoComplete="current-password"
           placeholder={t("login.password")}
           value={form.password}
           onChange={handleChange}
+          disabled={submitting}
         />
 
-        <button className="auth-submit" type="submit">
-          {t("login.submit")}
+        <div className="auth-forgot-row">
+          <Link to="/forgot-password" className="auth-forgot-link">
+            {t("login.forgotPassword")}
+          </Link>
+        </div>
+
+        <button className="auth-submit" type="submit" disabled={submitting}>
+          {submitting ? t("common.loading") : t("login.submit")}
         </button>
 
         {error && (
-          <p className="auth-error">
+          <p className="auth-error" role="alert">
             {error}
           </p>
         )}

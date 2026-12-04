@@ -273,6 +273,19 @@ class DatabaseTests(unittest.TestCase):
         ).fetchone(), (3000, None))
         self.assertEqual(self.conn.execute("SELECT vin,seller_username,image_url FROM listings_cleaned_alltime WHERE id=3").fetchone(),
                          ("VIN-3", "seller", "https://example.test/car.jpg"))
+        for current, staging, history in (
+            ("listings", "listings_temp", "listings_alltime"),
+            ("listings_cleaned", "listings_cleaned_temp", "listings_cleaned_alltime"),
+        ):
+            self.assertEqual(self.conn.execute(sql.SQL("SELECT COUNT(*) FROM {}").format(
+                sql.Identifier(staging))).fetchone()[0], 0)
+            published = self.conn.execute(sql.SQL("SELECT to_jsonb(l) FROM {} l ORDER BY id").format(
+                sql.Identifier(current))).fetchall()
+            archived = self.conn.execute(sql.SQL("""SELECT to_jsonb(a)
+                - ARRAY['archive_id', 'snapshot_at', 'batch_id', 'snapshot_phase']
+                FROM {} a WHERE batch_id = %s AND snapshot_phase = 'incoming' ORDER BY id""").format(
+                sql.Identifier(history)), (self.run_id,)).fetchall()
+            self.assertEqual(archived, published)
         self.conn.commit()
         with runtime.stage_session("publish") as run:
             self.assertIsNone(run)
@@ -294,6 +307,25 @@ class DatabaseTests(unittest.TestCase):
         self.conn.commit()
         with runtime.stage_session("publish") as run:
             publisher.publish(run)
+
+    def test_interruption_after_staging_cleanup_restores_rows_for_retry(self):
+        self.prepare_batch()
+        with runtime.stage_session("publish") as run:
+            with patch.object(run, "finish", side_effect=RuntimeError("Interrupted before commit")):
+                with self.assertRaisesRegex(RuntimeError, "Interrupted before commit"):
+                    publisher.publish(run)
+
+        for table in ("listings_temp", "listings_cleaned_temp"):
+            self.assertEqual(self.conn.execute(sql.SQL("SELECT id FROM {} ORDER BY id").format(
+                sql.Identifier(table))).fetchall(), [(1,), (3,)])
+        self.assertEqual(self.conn.execute("SELECT id FROM listings_cleaned ORDER BY id").fetchall(), [(1,), (2,)])
+        self.assertIsNone(self.conn.execute("SELECT to_regclass('listings_cleaned_alltime')").fetchone()[0])
+        self.conn.commit()
+
+        with runtime.stage_session("publish") as run:
+            publisher.publish(run)
+        self.assertEqual(self.conn.execute("SELECT id FROM listings_cleaned ORDER BY id").fetchall(), [(1,), (3,)])
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM listings_cleaned_temp").fetchone()[0], 0)
 
     def test_interruption_resumes_pages_and_details_and_blocks_out_of_order(self):
         self.seed_current()

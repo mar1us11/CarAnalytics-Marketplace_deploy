@@ -1,0 +1,326 @@
+{
+  "TimestampUtc": "2026-12-02T18:59:35.9618873Z",
+  "Adapter": {
+    "Name": "Беспроводная сеть",
+    "InterfaceDescription": "RZ616 Wi-Fi 6E 160MHz",
+    "InterfaceGuid": "{C8FCA846-EDA2-4834-9351-ED8768840FFC}",
+    "InterfaceIndex": 19,
+    "Status": "Up",
+    "LinkSpeed": "1.2 Gbps",
+    "MacAddress": "28-D0-43-78-E3-82",
+    "DriverInformation": "Driver Date 2024-11-15 Version 3.4.0.1123 NDIS 6.70",
+    "DriverVersion": "3.4.0.1123",
+    "DriverDate": "2024-11-15",
+    "PnPDeviceID": "PCI\\VEN_14C3&DEV_0616&SUBSYS_59151A3B&REV_00\\4&2a26684d&0&0012"
+  },
+  "WlanConnection": {
+    "SSID": "Dom_5G",
+    "BSSID": "30:16:9d:8c:ff:58",
+    "Band": "5 GHz",
+    "Channel": 36,
+    "RadioType": "802.11ax",
+    "ReceiveRateMbps": 1201,
+    "TransmitRateMbps": 1201,
+    "SignalPercent": 90,
+    "RssiDbm": -40,
+    "AutoConfigEnabled": true
+  },
+  "AdvancedProperties": [
+    {
+      "DisplayName": "AMSDU Rx",
+      "DisplayValue": "Включено",
+      "RegistryKeyword": "AMSDURx",
+      "RegistryValue": ["1"],
+      "ValidDisplayValues": ["Включено", "Выключено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Включено"
+    },
+    {
+      "DisplayName": "AMSDU Tx",
+      "DisplayValue": "Включено",
+      "RegistryKeyword": "AMSDUTx",
+      "RegistryValue": ["1"],
+      "ValidDisplayValues": ["Включено", "Выключено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Включено"
+    },
+    {
+      "DisplayName": "Band Selection",
+      "DisplayValue": "1. All Band",
+      "RegistryKeyword": "BandSelection",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["1. All Band", "2. 2.4G Only", "3. 5G Only", "4. 6G Only"],
+      "ValidRegistryValues": ["0", "1", "2", "3"],
+      "DefaultDisplayValue": "1. All Band"
+    },
+    {
+      "DisplayName": "2.4GHz channel bandwidth",
+      "DisplayValue": "1. Auto",
+      "RegistryKeyword": "BWSelection24G",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["1. Auto", "2. 20MHz only"],
+      "ValidRegistryValues": ["0", "1"],
+      "DefaultDisplayValue": "1. Auto"
+    },
+    {
+      "DisplayName": "5GHz channel bandwidth",
+      "DisplayValue": "1. Auto",
+      "RegistryKeyword": "BWSelection5G",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["1. Auto", "2. 20MHz only"],
+      "ValidRegistryValues": ["0", "1"],
+      "DefaultDisplayValue": "1. Auto"
+    },
+    {
+      "DisplayName": "6GHz channel bandwidth",
+      "DisplayValue": "1. Auto",
+      "RegistryKeyword": "BWSelection6G",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["1. Auto", "2. 20MHz only"],
+      "ValidRegistryValues": ["0", "1"],
+      "DefaultDisplayValue": "1. Auto"
+    },
+    {
+      "DisplayName": "802.11ax/ac/n/abg",
+      "DisplayValue": "1. 802.11ax",
+      "RegistryKeyword": "CurrPhyMode",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["1. 802.11ax", "2. 802.11ac", "3. 802.11n", "4. 802.11a/b/g"],
+      "ValidRegistryValues": ["0", "1", "2", "3"],
+      "DefaultDisplayValue": "1. 802.11ax"
+    },
+    {
+      "DisplayName": "ARP Offload for WOWLAN",
+      "DisplayValue": "Включено",
+      "RegistryKeyword": "DisableARPOffload",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["Выключено", "Включено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Включено"
+    },
+    {
+      "DisplayName": "GTK Rekey for WOWLAN",
+      "DisplayValue": "Включено",
+      "RegistryKeyword": "DisableGTKRekey",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["Выключено", "Включено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Включено"
+    },
+    {
+      "DisplayName": "Пробуждение пакетом Magic Packet",
+      "DisplayValue": "Включено",
+      "RegistryKeyword": "DisableWakeOnMagic",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["Выключено", "Включено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Включено"
+    },
+    {
+      "DisplayName": "Пробуждение при соответствии шаблону",
+      "DisplayValue": "Включено",
+      "RegistryKeyword": "DisableWakeOnPattern",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["Выключено", "Включено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Включено"
+    },
+    {
+      "DisplayName": "Power Saving",
+      "DisplayValue": "Auto",
+      "RegistryKeyword": "LowPowerEnable",
+      "RegistryValue": ["1"],
+      "ValidDisplayValues": ["Выключено", "Auto"],
+      "ValidRegistryValues": ["0", "1"],
+      "DefaultDisplayValue": "Auto"
+    },
+    {
+      "DisplayName": "Предпочитаемая частота",
+      "DisplayValue": "1. Нет предпочтений",
+      "RegistryKeyword": "PreferredBand",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": [
+        "1. Нет предпочтений",
+        "2. Предпочитать частоту 2,4 ГГц",
+        "3. диапазон 5\u00a0ГГц предпочтительней.",
+        "4. диапазон 6\u00a0ГГц предпочтительней."
+      ],
+      "ValidRegistryValues": ["0", "1", "2", "3"],
+      "DefaultDisplayValue": "1. Нет предпочтений"
+    },
+    {
+      "DisplayName": "Агрессивность роуминга",
+      "DisplayValue": "3. Средн.-мин.",
+      "RegistryKeyword": "RoamIndicateTh",
+      "RegistryValue": ["2"],
+      "ValidDisplayValues": [
+        "1. Выключено",
+        "2. Мин.",
+        "3. Средн.-мин.",
+        "4. Средн.",
+        "5. Средн.-макс.",
+        "6. Макс."
+      ],
+      "ValidRegistryValues": ["0", "1", "2", "3", "4", "5"],
+      "DefaultDisplayValue": "4. Средн."
+    },
+    {
+      "DisplayName": "Transmit Power Level",
+      "DisplayValue": "1. Макс.",
+      "RegistryKeyword": "TxPowerLevel",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["1. Макс.", "2. Средн.", "3. Мин."],
+      "ValidRegistryValues": ["0", "1", "2"],
+      "DefaultDisplayValue": "1. Макс."
+    },
+    {
+      "DisplayName": "U-APSD Support",
+      "DisplayValue": "Выключено",
+      "RegistryKeyword": "UAPSDSupport",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["Включено", "Выключено"],
+      "ValidRegistryValues": ["1", "0"],
+      "DefaultDisplayValue": "Выключено"
+    },
+    {
+      "DisplayName": "Miracast prefer band",
+      "DisplayValue": "Auto",
+      "RegistryKeyword": "WfdGOOperatingChannel",
+      "RegistryValue": ["0"],
+      "ValidDisplayValues": ["Auto", "2.4G", "5G"],
+      "ValidRegistryValues": ["0", "11", "36"],
+      "DefaultDisplayValue": "Auto"
+    }
+  ],
+  "Rsc": {
+    "IPv4Enabled": true,
+    "IPv6Enabled": true,
+    "IPv4OperationalState": false,
+    "IPv6OperationalState": false,
+    "IPv4FailureReason": "WFPCompatibility",
+    "IPv6FailureReason": "WFPCompatibility"
+  },
+  "TcpGlobal": {
+    "ReceiveSideScaling": "enabled",
+    "AutoTuningLevel": "normal",
+    "CongestionProvider": "default",
+    "EcnCapability": "disabled",
+    "Timestamps": "allowed",
+    "InitialRto": 1000,
+    "ReceiveSegmentCoalescing": "enabled",
+    "NonSackRttResiliency": "disabled",
+    "MaxSynRetransmissions": 4,
+    "FastOpen": "enabled",
+    "FastOpenFallback": "enabled",
+    "HyStart": "enabled",
+    "ProportionalRateReduction": "enabled",
+    "PacingProfile": "off"
+  },
+  "TcpSettings": [
+    {
+      "SettingName": "Internet",
+      "CongestionProvider": "CUBIC",
+      "AutoTuningLevelLocal": "Normal",
+      "EcnCapability": "Disabled",
+      "Timestamps": "Allowed",
+      "ScalingHeuristics": "Disabled",
+      "NonSackRttResiliency": "Disabled",
+      "InitialRto": 1000,
+      "MinRto": 300,
+      "MaxSynRetransmissions": 4,
+      "InitialCongestionWindow": 10,
+      "CwndRestart": "False",
+      "DelayedAckFrequency": 2
+    },
+    {
+      "SettingName": "InternetCustom",
+      "CongestionProvider": "CUBIC",
+      "AutoTuningLevelLocal": "Normal",
+      "EcnCapability": "Disabled",
+      "Timestamps": "Allowed",
+      "ScalingHeuristics": "Disabled",
+      "NonSackRttResiliency": "Disabled",
+      "InitialRto": 1000,
+      "MinRto": 300,
+      "MaxSynRetransmissions": 4,
+      "InitialCongestionWindow": 10,
+      "CwndRestart": "False",
+      "DelayedAckFrequency": 2
+    },
+    {
+      "SettingName": "Datacenter",
+      "CongestionProvider": "CUBIC",
+      "AutoTuningLevelLocal": "Normal",
+      "EcnCapability": "Disabled",
+      "Timestamps": "Allowed",
+      "ScalingHeuristics": "Disabled",
+      "NonSackRttResiliency": "Disabled",
+      "InitialRto": 1000,
+      "MinRto": 60,
+      "MaxSynRetransmissions": 4,
+      "InitialCongestionWindow": 10,
+      "CwndRestart": "False",
+      "DelayedAckFrequency": 2
+    },
+    {
+      "SettingName": "DatacenterCustom",
+      "CongestionProvider": "CUBIC",
+      "AutoTuningLevelLocal": "Normal",
+      "EcnCapability": "Disabled",
+      "Timestamps": "Allowed",
+      "ScalingHeuristics": "Disabled",
+      "NonSackRttResiliency": "Disabled",
+      "InitialRto": 1000,
+      "MinRto": 60,
+      "MaxSynRetransmissions": 4,
+      "InitialCongestionWindow": 10,
+      "CwndRestart": "False",
+      "DelayedAckFrequency": 2
+    },
+    {
+      "SettingName": "Compat",
+      "CongestionProvider": "NewReno",
+      "AutoTuningLevelLocal": "Normal",
+      "EcnCapability": "Disabled",
+      "Timestamps": "Allowed",
+      "ScalingHeuristics": "Disabled",
+      "NonSackRttResiliency": "Disabled",
+      "InitialRto": 1000,
+      "MinRto": 300,
+      "MaxSynRetransmissions": 4,
+      "InitialCongestionWindow": 4,
+      "CwndRestart": "False",
+      "DelayedAckFrequency": 2
+    }
+  ],
+  "Mmcss": {
+    "SystemProfile": {
+      "NetworkThrottlingIndex": 10,
+      "SystemResponsiveness": 20
+    },
+    "Games": {
+      "GPU Priority": 8,
+      "Priority": 2,
+      "Scheduling Category": "Medium",
+      "SFIO Priority": "Normal",
+      "Affinity": 0,
+      "Background Only": "False",
+      "Clock Rate": 10000
+    }
+  },
+  "TcpipInterface": {
+    "InterfaceGuid": "{C8FCA846-EDA2-4834-9351-ED8768840FFC}",
+    "RegistryPath": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{C8FCA846-EDA2-4834-9351-ED8768840FFC}",
+    "TcpAckFrequency": null,
+    "TCPNoDelay": null,
+    "TcpDelAckTicks": null
+  },
+  "PowerPlan": {
+    "ActiveSchemeGuid": "381b4222-f694-41f0-9685-ff5bb260df2e",
+    "ActiveSchemeName": "Balanced",
+    "WirelessPowerSubgroupGuid": "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1",
+    "WirelessPowerSettingGuid": "12bbebe6-58d6-4636-95bb-3217ef867c1a",
+    "ACIndex": 0,
+    "DCIndex": 2
+  }
+}

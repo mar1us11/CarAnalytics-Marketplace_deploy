@@ -1,29 +1,36 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./PasswordInput.scss";
 
 function PasswordInput({
+  id,
   name,
   placeholder,
   value = "",
   onChange,
-  required = true
+  required = true,
+  autoComplete,
+  disabled = false,
+  minLength,
+  maxLength = 128,
 }) {
   const { t } = useTranslation();
+  const uid = useId().replace(/:/g, "");
+  const handsId = `monkey-hands-${uid}`;
+  const monkeyId = `monkey-${uid}`;
 
   const [showPassword, setShowPassword] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
 
   return (
     <>
       {/* Hidden SVG Symbols required for rendering the monkey illustration */}
-      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
+      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }} aria-hidden="true">
         <symbol
           xmlns="http://www.w3.org/2000/svg"
           width="35"
           height="35"
           viewBox="0 0 64 64"
-          id="monkey-hands"
+          id={handsId}
         >
           <path
             fill="#89664C"
@@ -48,7 +55,7 @@ function PasswordInput({
           width="35"
           height="35"
           viewBox="0 0 64 64"
-          id="monkey"
+          id={monkeyId}
         >
           <ellipse cx="53.7" cy="33" rx="8.3" ry="8.2" fill="#89664c" />
           <ellipse cx="53.7" cy="33" rx="5.4" ry="5.4" fill="#ffc5d3" />
@@ -75,9 +82,9 @@ function PasswordInput({
       </svg>
 
       <div className={`password ${showPassword ? "show" : ""}`}>
-        <div className="monkey-hands">
+        <div className="monkey-hands" aria-hidden="true">
           <svg>
-            <use href="#monkey-hands" />
+            <use href={`#${handsId}`} />
           </svg>
         </div>
 
@@ -85,6 +92,8 @@ function PasswordInput({
           type="button"
           className="monkey"
           onClick={() => setShowPassword((prev) => !prev)}
+          disabled={disabled}
+          aria-pressed={showPassword}
           aria-label={
             showPassword
               ? t("passwordInput.hidePassword")
@@ -92,35 +101,26 @@ function PasswordInput({
           }
         >
           <svg>
-            <use href="#monkey" />
+            <use href={`#${monkeyId}`} />
           </svg>
         </button>
 
         <div className="password-wrapper">
           <input
+            id={id}
             className="password-input"
             name={name}
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder={placeholder}
             value={value}
             onChange={onChange}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
             required={required}
+            autoComplete={autoComplete}
+            disabled={disabled}
+            minLength={minLength}
+            maxLength={maxLength}
             spellCheck="false"
           />
-
-          <span className={`password-text ${isFocused ? "cursor" : ""}`}>
-            {Array.from(value).map((char, index) => (
-              <span key={index}>{char}</span>
-            ))}
-          </span>
-
-          <span className={`password-dots ${isFocused ? "cursor" : ""}`}>
-            {Array.from(value).map((char, index) => (
-              <span key={index}>{char}</span>
-            ))}
-          </span>
         </div>
       </div>
     </>

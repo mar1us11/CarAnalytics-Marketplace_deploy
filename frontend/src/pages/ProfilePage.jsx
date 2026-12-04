@@ -12,7 +12,7 @@ import "./SavedItemsPage.css";
 export default function ProfilePage() {
   const { t } = useTranslation();
 
-  const { user, logout, checkAuth } = useAuth();
+  const { user, logout, logoutAll, checkAuth } = useAuth();
   const navigate = useNavigate();
 
   const [editing, setEditing] = useState(false);
@@ -99,6 +99,11 @@ export default function ProfilePage() {
 
   async function handleLogout() {
     await logout();
+    navigate("/login");
+  }
+
+  async function handleLogoutAll() {
+    await logoutAll();
     navigate("/login");
   }
 
@@ -252,6 +257,13 @@ export default function ProfilePage() {
                 onClick={handleLogout}
               >
                 {t("profile.actions.logout")}
+              </button>
+
+              <button
+                className="saved-delete"
+                onClick={handleLogoutAll}
+              >
+                {t("profile.actions.logoutAll")}
               </button>
             </div>
           </section>
@@ -410,7 +422,9 @@ export default function ProfilePage() {
               </label>
 
               <PasswordInput
+                id="current-password"
                 name="current_password"
+                autoComplete="current-password"
                 placeholder={t(
                   "profile.password.current"
                 )}
@@ -430,7 +444,10 @@ export default function ProfilePage() {
               </label>
 
               <PasswordInput
+                id="new-password"
                 name="new_password"
+                autoComplete="new-password"
+                minLength={8}
                 placeholder={t(
                   "profile.password.new"
                 )}

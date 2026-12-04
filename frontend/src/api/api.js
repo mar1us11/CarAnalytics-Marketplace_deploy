@@ -22,12 +22,30 @@ function getErrorMessage(data, fallback) {
   return fallback;
 }
 
+const sessionExpiredListeners = new Set();
+
+export function onSessionExpired(listener) {
+  sessionExpiredListeners.add(listener);
+  return () => sessionExpiredListeners.delete(listener);
+}
+
+function notifySessionExpired() {
+  sessionExpiredListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      // ignore subscriber errors
+    }
+  });
+}
+
 let refreshPromise = null;
 
 async function attemptRefresh() {
   if (!refreshPromise) {
     refreshPromise = fetch(`${API_URL}/users/refresh`, {
       method: "POST",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
       credentials: "include",
     })
       .then((res) => {
@@ -43,26 +61,32 @@ async function attemptRefresh() {
   return refreshPromise;
 }
 
+const AUTH_NO_REFRESH_PREFIXES = [
+  "/users/login",
+  "/users/register",
+  "/users/refresh",
+  "/users/logout",
+  "/users/forgot-password",
+  "/users/reset-password",
+];
+
 export async function apiRequest(
   endpoint,
   {
     method = "GET",
     body,
-    token,
     headers = {},
     signal,
+    skipRefresh = false,
   } = {}
 ) {
   const requestHeaders = {
+    "X-Requested-With": "XMLHttpRequest",
     ...headers,
   };
 
   if (body !== undefined) {
     requestHeaders["Content-Type"] = "application/json";
-  }
-
-  if (token) {
-    requestHeaders["Authorization"] = `Bearer ${token}`;
   }
 
   let res = await fetch(`${API_URL}${endpoint}`, {
@@ -73,12 +97,11 @@ export async function apiRequest(
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  if (
-    res.status === 401 &&
-    !endpoint.startsWith("/users/login") &&
-    !endpoint.startsWith("/users/register") &&
-    !endpoint.startsWith("/users/refresh")
-  ) {
+  const canRefresh =
+    !skipRefresh &&
+    !AUTH_NO_REFRESH_PREFIXES.some((prefix) => endpoint.startsWith(prefix));
+
+  if (res.status === 401 && canRefresh) {
     try {
       await attemptRefresh();
       res = await fetch(`${API_URL}${endpoint}`, {
@@ -89,7 +112,7 @@ export async function apiRequest(
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      // Refresh failed, proceed to error handling below
+      notifySessionExpired();
     }
   }
 

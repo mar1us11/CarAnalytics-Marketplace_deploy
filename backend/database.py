@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 from urllib.parse import quote_plus
 
@@ -82,3 +82,32 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def ensure_auth_schema(target_engine=None) -> None:
+    """Idempotently add new auth/session columns on existing databases."""
+    bind = target_engine or engine
+    inspector = inspect(bind)
+    tables = set(inspector.get_table_names())
+    is_postgres = bind.dialect.name == "postgresql"
+    ts_type = "TIMESTAMPTZ" if is_postgres else "DATETIME"
+
+    statements: list[str] = []
+    if "users" in tables:
+        user_cols = {col["name"] for col in inspector.get_columns("users")}
+        if "token_version" not in user_cols:
+            statements.append("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0")
+
+    if "user_sessions" in tables:
+        session_cols = {col["name"] for col in inspector.get_columns("user_sessions")}
+        if "family_id" not in session_cols:
+            statements.append("ALTER TABLE user_sessions ADD COLUMN family_id VARCHAR(64)")
+        if "absolute_expires_at" not in session_cols:
+            statements.append(f"ALTER TABLE user_sessions ADD COLUMN absolute_expires_at {ts_type}")
+
+    if not statements:
+        return
+
+    with bind.begin() as conn:
+        for stmt in statements:
+            conn.execute(text(stmt))

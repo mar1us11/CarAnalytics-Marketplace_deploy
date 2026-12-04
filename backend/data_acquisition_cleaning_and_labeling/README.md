@@ -84,7 +84,7 @@ individual scripts and the superfile while resuming the same batch.
 | 2 | `CAR_Scraper3_v2.py` | Fetches every discovered advert page into `listings_temp`; commits detail checkpoints together with the rows. |
 | 3 | `listing_data_cleaner_v2.py` | Builds `listings_cleaned_temp` from raw staging using the existing cleaning rules. |
 | 4 | `model_class_scraper2_v2.py` | Resolves models from the incoming cleaned batch and updates the persistent `model_class` cache. |
-| 5 | `add_class_to_listings_v2.py` | Assigns classes, preserves scores, archives outgoing/incoming raw and cleaned rows, then publishes `listings` and `listings_cleaned` atomically. |
+| 5 | `add_class_to_listings_v2.py` | Assigns classes, preserves scores, archives outgoing/incoming raw and cleaned rows, publishes `listings` and `listings_cleaned`, and releases staging space in one transaction. |
 | 6 | `update_market_trends_v2.py` | Updates `market_trends` and `listing_price_history` from the published cleaned inventory. |
 
 The application keeps using the previous current inventory during stages 1–4. After stage 5
@@ -134,7 +134,9 @@ one to apply the new extraction policy to every discovered listing.
    This flag does **not** bypass incomplete-work, empty-batch, or membership checks.
 5. Within **one PostgreSQL transaction**, publication locks the current tables, preserves
    application-owned fields, archives the outgoing and incoming rows, replaces current rows,
-   and marks publication complete. Failure before commit rolls back the whole publication.
+   clears both staging tables after verifying the incoming archive and publication row counts,
+   and marks publication complete. Failure before commit rolls back the whole operation,
+   including staging cleanup, so publication can be retried from the same data.
    If the connection drops during commit, a retry reads the checkpoint to determine whether
    publication committed; it does not blindly append the same snapshots again.
 6. `listings_alltime` and `listings_cleaned_alltime` are append-only snapshots, including the
@@ -147,7 +149,7 @@ one to apply the new extraction policy to every discovered listing.
    start with a `NULL` score until scored; the publisher makes score columns nullable rather
    than inserting a misleading zero. Backend listing schemas already support absent scores.
 8. Trends run after publication. A failed trends stage can be retried without republishing
-   inventory. Existing trends calculations are reused.
+   inventory. Trends read the published cleaned table and require no staging data.
 
 Checkpoints live in `scrape_pipeline_runs`, `scrape_pipeline_ids`, and
 `scrape_pipeline_archives`. Keep these tables; do not clear them between retries. If nonempty

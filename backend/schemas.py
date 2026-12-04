@@ -2,6 +2,12 @@ from datetime import date, datetime
 from decimal import Decimal
 from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+def _normalize_email(value):
+    if isinstance(value, str):
+        return value.strip().lower()
+    return value
+
+
 class UserCreate(BaseModel):
     name : str = Field(min_length=2, max_length=100)
     email : EmailStr
@@ -9,9 +15,19 @@ class UserCreate(BaseModel):
     phone : str | None = Field(default=None, max_length=30)
     seller_type : str = Field(default="private", pattern="^(private|dealer)$")
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, v):
+        return _normalize_email(v)
+
 class UserLogin(BaseModel):
     email : EmailStr
-    password : str = Field(min_length=8, max_length=128)
+    password : str = Field(min_length=1, max_length=128)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, v):
+        return _normalize_email(v)
 
 class UserResponse(BaseModel):
     id : int
@@ -29,6 +45,11 @@ class UserUpdate(BaseModel):
     phone : str | None = Field(default=None, max_length=30)
     seller_type : str | None = Field(default=None, pattern="^(private|dealer)$")
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, v):
+        return _normalize_email(v)
+
 class PasswordChange(BaseModel):
     current_password : str = Field(min_length=1, max_length=128)
     new_password : str = Field(min_length=8, max_length=128)
@@ -38,6 +59,20 @@ class PasswordChange(BaseModel):
         if self.current_password == self.new_password:
             raise ValueError("New password must be different from the current password")
         return self
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, v):
+        return _normalize_email(v)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=256)
+    new_password: str = Field(min_length=8, max_length=128)
 
 class MessageResponse(BaseModel):
     message : str

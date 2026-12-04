@@ -20,12 +20,13 @@ from routers.saved_searches import router as saved_searches_router
 from routers.saved_risk_assessments import router as saved_risk_assessments_router
 from routers.favourites import router as favourites_router
 from routers.feedback import router as feedback_router
-from database import Base, engine
+from database import Base, engine, ensure_auth_schema
 import models
 import threading
 from contextlib import asynccontextmanager
 
 Base.metadata.create_all(bind=engine)
+ensure_auth_schema(engine)
 
 def _run_eval():
     try:
@@ -68,8 +69,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Accept", "X-Requested-With"],
 )
 
 app.include_router(users_router)

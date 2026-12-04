@@ -206,6 +206,51 @@
     font-size: 14px !important;
     line-height: 1.5 !important;
   }
+
+  .auth-success {
+    margin: 0 0 18px;
+    padding: 13px 15px;
+    color: #065f46;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .auth-form .auth-subtitle {
+    margin: -18px 0 22px;
+    padding: 0;
+    border-bottom: none;
+    color: var(--brand-muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .auth-forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -6px 0 14px;
+  }
+
+  .auth-forgot-link,
+  .auth-forgot-link:visited {
+    color: var(--brand-teal-dark, #0d9488);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .auth-forgot-link:hover {
+    color: var(--brand-charcoal, #17202A);
+    text-decoration: underline;
+  }
+
+  .auth-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
   
   
   /* =========================================================

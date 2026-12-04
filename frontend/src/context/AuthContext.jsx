@@ -1,5 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getCurrentUser, loginUser as apiAutentificare, logoutUser as apiDeconectare } from "../api/auth";
+import {
+  getCurrentUser,
+  loginUser as apiLogin,
+  logoutAllDevices as apiLogoutAll,
+  logoutUser as apiLogout,
+} from "../api/auth";
+import { onSessionExpired } from "../api/api";
 
 const AuthContext = createContext(null);
 
@@ -9,7 +15,7 @@ export function AuthProvider({ children }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const me = await getCurrentUser(localStorage.getItem("token") || undefined);
+      const me = await getCurrentUser();
       setUser(me);
       return me;
     } catch {
@@ -19,29 +25,56 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    // Clean up any legacy token left from older builds.
+    try {
+      localStorage.removeItem("token");
+    } catch {
+      // ignore storage access issues
+    }
     refreshUser().finally(() => setLoading(false));
   }, [refreshUser]);
 
+  useEffect(() => {
+    return onSessionExpired(() => {
+      setUser(null);
+    });
+  }, []);
+
   async function login(credentials) {
-    const result = await apiAutentificare(credentials);
-    if (result?.access_token) {
-      localStorage.setItem("token", result.access_token);
-    }
+    await apiLogin(credentials);
     return refreshUser();
   }
 
   async function logout() {
     try {
-      await apiDeconectare();
+      await apiLogout();
     } catch {
       // ignore server error, still clear local state
     }
-    localStorage.removeItem("token");
+    setUser(null);
+  }
+
+  async function logoutAll() {
+    try {
+      await apiLogoutAll();
+    } catch {
+      // ignore server error, still clear local state
+    }
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser, checkAuth: refreshUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        logoutAll,
+        refreshUser,
+        checkAuth: refreshUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

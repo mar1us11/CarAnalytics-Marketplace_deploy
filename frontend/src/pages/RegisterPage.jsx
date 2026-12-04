@@ -17,6 +17,7 @@ function ÎnregistrarePage() {
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   function handleChange(e) {
@@ -25,13 +26,21 @@ function ÎnregistrarePage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setError("");
+    setSubmitting(true);
 
     try {
-      await registerUser(form);
+      await registerUser({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+      });
       navigate("/login");
     } catch (err) {
       setError(err.message || t("register.error"));
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -51,9 +60,11 @@ function ÎnregistrarePage() {
         <input
           className="auth-input"
           name="name"
+          autoComplete="name"
           placeholder={t("register.name")}
           value={form.name}
           onChange={handleChange}
+          disabled={submitting}
           required
         />
 
@@ -61,25 +72,30 @@ function ÎnregistrarePage() {
           className="auth-input"
           name="email"
           type="email"
+          autoComplete="email"
           placeholder={t("register.email")}
           value={form.email}
           onChange={handleChange}
+          disabled={submitting}
           required
         />
 
         <PasswordInput
           name="password"
+          autoComplete="new-password"
+          minLength={8}
           placeholder={t("register.password")}
           value={form.password}
           onChange={handleChange}
+          disabled={submitting}
         />
 
-        <button className="auth-submit" type="submit">
-          {t("register.submit")}
+        <button className="auth-submit" type="submit" disabled={submitting}>
+          {submitting ? t("common.loading") : t("register.submit")}
         </button>
 
         {error && (
-          <p className="auth-error">
+          <p className="auth-error" role="alert">
             {error}
           </p>
         )}

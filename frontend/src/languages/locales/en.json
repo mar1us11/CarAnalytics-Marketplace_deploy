@@ -549,8 +549,30 @@
     "password": "Password",
     "submit": "Login",
     "error": "Login failed.",
+    "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
     "createAccount": "Create an account"
+  },
+  "forgotPassword": {
+    "title": "Reset password",
+    "description": "Enter the email associated with your account and we'll send you a link to reset your password.",
+    "submit": "Send reset link",
+    "sentMessage": "If an account with that email exists, we've sent a password reset link. Check your inbox (and spam folder) — the link expires in 30 minutes.",
+    "error": "Could not send password reset email. Please try again.",
+    "backToLogin": "Back to login"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "description": "Enter a new password of at least 8 characters. Signing out of all existing devices will happen automatically.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Update password",
+    "successMessage": "Your password has been updated. You can now sign in with your new password.",
+    "missingToken": "This password reset link is missing or malformed. Please request a new one.",
+    "tooShort": "Password must be at least 8 characters long.",
+    "mismatch": "Passwords do not match.",
+    "error": "This reset link is invalid or has expired.",
+    "requestNew": "Request a new reset link"
   },
   "myListings": {
     "account": "MY ACCOUNT",
@@ -663,6 +685,7 @@
       "edit": "Edit profile",
       "changePassword": "Change password",
       "logout": "Log out",
+      "logoutAll": "Log out all devices",
       "save": "Save changes",
       "saving": "Saving...",
       "cancel": "Cancel",

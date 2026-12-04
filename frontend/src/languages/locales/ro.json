@@ -549,8 +549,30 @@
     "password": "Parolă",
     "submit": "Autentificare",
     "error": "Autentificarea a eșuat.",
+    "forgotPassword": "Ai uitat parola?",
     "noAccount": "Nu ai cont?",
     "createAccount": "Creează un cont"
+  },
+  "forgotPassword": {
+    "title": "Resetare parolă",
+    "description": "Introdu adresa de email a contului tău și îți vom trimite un link pentru a reseta parola.",
+    "submit": "Trimite link de resetare",
+    "sentMessage": "Dacă există un cont asociat acestui email, am trimis un link de resetare. Verifică inbox-ul (și folderul Spam) — linkul expiră în 30 de minute.",
+    "error": "Nu am putut trimite emailul de resetare. Încearcă din nou.",
+    "backToLogin": "Înapoi la autentificare"
+  },
+  "resetPassword": {
+    "title": "Alege o parolă nouă",
+    "description": "Introdu o parolă nouă de cel puțin 8 caractere. Toate sesiunile active vor fi deconectate automat.",
+    "newPassword": "Parolă nouă",
+    "confirmPassword": "Confirmă parola nouă",
+    "submit": "Actualizează parola",
+    "successMessage": "Parola a fost actualizată. Te poți autentifica acum cu noua parolă.",
+    "missingToken": "Linkul de resetare lipsește sau este invalid. Solicită unul nou.",
+    "tooShort": "Parola trebuie să conțină cel puțin 8 caractere.",
+    "mismatch": "Parolele nu coincid.",
+    "error": "Linkul de resetare este invalid sau a expirat.",
+    "requestNew": "Solicită un link nou"
   },
   "myListings": {
     "account": "CONTUL MEU",
@@ -663,6 +685,7 @@
       "edit": "Editează profilul",
       "changePassword": "Schimbă parola",
       "logout": "Deconectare",
+      "logoutAll": "Deconectează toate dispozitivele",
       "save": "Salvează modificările",
       "saving": "Se salvează...",
       "cancel": "Anulează",

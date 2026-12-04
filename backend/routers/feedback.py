@@ -17,7 +17,7 @@ from feedback_schemas import (
 )
 from models import BugReport, Review, User
 from routers.users import ACCESS_COOKIE_NAME
-from security import decode_access_token
+from security import decode_access_token_claims
 from services.feedback_email import send_bug_report_email
 
 
@@ -31,16 +31,15 @@ def get_optional_current_user(
 ) -> Optional[User]:
     token = request.cookies.get(ACCESS_COOKIE_NAME)
     if not token:
-        auth_header = request.headers.get("Authorization", "")
-        if auth_header.lower().startswith("bearer "):
-            token = auth_header[7:].strip()
-    if not token:
         return None
     try:
-        user_id = decode_access_token(token)
+        claims = decode_access_token_claims(token)
     except (jwt.InvalidTokenError, ValueError, TypeError):
         return None
-    return db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == claims["user_id"]).first()
+    if user is None or int(user.token_version or 0) != claims["token_version"]:
+        return None
+    return user
 
 
 def _deliver_bug_report_email(

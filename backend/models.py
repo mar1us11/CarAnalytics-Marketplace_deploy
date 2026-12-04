@@ -15,20 +15,36 @@ class User(Base):
     password = Column(String, nullable=False)
     phone = Column(String, nullable=True)
     seller_type = Column(String, nullable=False, default="private")
+    token_version = Column(Integer, nullable=False, default=0, server_default="0")
 
     queries = relationship("UserQuery", back_populates="user", cascade="all, delete-orphan")
     sessions = relationship("UserSession", back_populates="user", cascade="all, delete-orphan")
+    reset_tokens = relationship("PasswordResetToken", back_populates="user", cascade="all, delete-orphan")
 
 class UserSession(Base):
     __tablename__ = "user_sessions"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    family_id = Column(String(64), nullable=True, index=True)
     refresh_token_hash = Column(String(128), nullable=False, unique=True, index=True)
-    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now()) 
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
+    absolute_expires_at = Column(DateTime(timezone=True), nullable=True)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     user = relationship("User", back_populates="sessions")
+
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(128), nullable=False, unique=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+    user = relationship("User", back_populates="reset_tokens")
 
 class Listing(Base):
     """Read-only mapping for listings populated by the scraper."""

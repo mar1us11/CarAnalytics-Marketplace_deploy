@@ -2233,6 +2233,21 @@ html[data-theme="dark"] body {
   color: #FCA5A5 !important;
 }
 
+[data-theme="dark"] .auth-success {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6EE7B7;
+}
+
+[data-theme="dark"] .auth-forgot-link,
+[data-theme="dark"] .auth-forgot-link:visited {
+  color: var(--dm-teal-soft);
+}
+
+[data-theme="dark"] .auth-forgot-link:hover {
+  color: #FFFFFF;
+}
+
 [data-theme="dark"] .auth-switch {
   color: var(--dm-muted) !important;
 }

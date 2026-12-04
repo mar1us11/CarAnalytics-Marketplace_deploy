@@ -1,66 +1,52 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "/api";
-
-function getErrorMessage(data, fallback) {
-  const detail = data?.detail;
-  if (typeof detail === "string") return detail;
-  if (Array.isArray(detail)) {
-    const first = detail[0];
-    if (typeof first === "string") return first;
-    if (first?.msg) return first.msg;
-  }
-  return fallback;
-}
-
-async function handleResponse(res, fallback) {
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(getErrorMessage(data, fallback));
-  }
-  return data;
-}
+import { apiRequest } from "./api";
 
 export async function registerUser(data) {
-  const res = await fetch(`${API_URL}/users/register`, {
+  return apiRequest("/users/register", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(data),
+    body: data,
+    skipRefresh: true,
   });
-  return handleResponse(res, "Registration failed");
 }
 
 export async function loginUser(data) {
-  const res = await fetch(`${API_URL}/users/login`, {
+  return apiRequest("/users/login", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(data),
+    body: data,
+    skipRefresh: true,
   });
-  const result = await handleResponse(res, "Login failed");
-  if (result?.access_token) {
-    localStorage.setItem("token", result.access_token);
-  }
-  return result;
 }
 
-export async function getCurrentUser(token) {
-  const headers = {};
-  const stored = token ?? localStorage.getItem("token");
-  if (stored) {
-    headers["Authorization"] = `Bearer ${stored}`;
-  }
-  const res = await fetch(`${API_URL}/users/me`, {
-    headers,
-    credentials: "include",
-  });
-  return handleResponse(res, "Failed to load user");
+export async function getCurrentUser() {
+  // Uses apiRequest so an expired short-lived access cookie automatically
+  // refreshes via POST /users/refresh on page load.
+  return apiRequest("/users/me");
 }
 
 export async function logoutUser() {
-  const res = await fetch(`${API_URL}/users/logout`, {
+  return apiRequest("/users/logout", {
     method: "POST",
-    credentials: "include",
+    skipRefresh: true,
   });
-  localStorage.removeItem("token");
-  return handleResponse(res, "Logout failed");
+}
+
+export async function logoutAllDevices() {
+  return apiRequest("/users/logout-all", {
+    method: "POST",
+  });
+}
+
+export async function requestPasswordReset(email) {
+  return apiRequest("/users/forgot-password", {
+    method: "POST",
+    body: { email },
+    skipRefresh: true,
+  });
+}
+
+export async function confirmPasswordReset({ token, new_password }) {
+  return apiRequest("/users/reset-password", {
+    method: "POST",
+    body: { token, new_password },
+    skipRefresh: true,
+  });
 }
